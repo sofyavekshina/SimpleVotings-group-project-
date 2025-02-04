@@ -1,12 +1,9 @@
 from django.db import models
+from django.contrib.auth.models import User as DjangoUser
 import random
-class UserModel(models.Model):
-    """Модель пользователя"""
-    login: models.CharField = models.CharField(max_length=100)
-    password: models.CharField = models.CharField(max_length=100)
-    email: models.EmailField = models.EmailField(max_length=100)
-    
-    
+
+UserModel = DjangoUser
+
 class FormModel(models.Model):
     """Модель формы"""
     author = models.ForeignKey(UserModel, on_delete=models.SET_NULL, null=True)
