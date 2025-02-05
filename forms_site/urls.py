@@ -16,7 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from forms_app.views import *
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('creation/', create_voting, name = 'create_voting'),
+    path('editing/', edit_voting, name = 'edit_voting'),
 ]

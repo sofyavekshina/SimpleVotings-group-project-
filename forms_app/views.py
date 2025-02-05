@@ -1,3 +1,12 @@
-from django.shortcuts import render
+from django.http import HttpRequest
+from django.shortcuts import render, redirect
+from django.contrib import messages
 
-# Create your views here.
+
+def create_voting(request):
+    '''создание голосования'''
+    return render(request, 'create_voting.html')
+
+def edit_voting(request):
+    '''изменение существуещего голосования'''
+    return render(request, 'edit_voting.html')
