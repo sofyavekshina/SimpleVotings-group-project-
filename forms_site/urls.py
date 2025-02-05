@@ -16,10 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from forms_app.views import login_page,register_page
+from forms_app.views import login_page,register_page,forgot_pass
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', login_page, name='login_page'),
     path('register/', register_page, name='register'),
+    path('forgot_pass/',forgot_pass, name="forgot_pass")
 ]
