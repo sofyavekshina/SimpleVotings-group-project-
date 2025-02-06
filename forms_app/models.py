@@ -1,24 +1,15 @@
 from django.db import models
 from django.contrib.auth.models import User as DjangoUser
-import random
-
-def generate_unique_code_for_formmodel() -> str:
-    code: str = "".join([str(random.randint(0, 9)) for i in range(20)])
-    for formmodel in FormModel.objects.all():
-        if code == formmodel.code:
-            return generate_unique_code_for_formmodel()
-    return code
-
-UserModel = DjangoUser
+import uuid
 
 class FormModel(models.Model):
     """Модель формы"""
-    author = models.ForeignKey(UserModel, on_delete=models.SET_NULL, null=True)
-    name: models.CharField = models.CharField(max_length=500)
+    
+    author = models.ForeignKey(DjangoUser, on_delete=models.SET_NULL, null=True)
+    name: models.CharField = models.CharField(max_length=500)   
     description: models.CharField = models.CharField(max_length=1000)
-    code: models.CharField = models.CharField(max_length=20, default=generate_unique_code_for_formmodel())
-    
-    
+    code: models.UUIDField = models.UUIDField(default=uuid.uuid4, editable=False, max_length=20)
+
 class QuestionModel(models.Model):
     """Модель вопроса"""
     form = models.ForeignKey(FormModel, on_delete=models.CASCADE)
