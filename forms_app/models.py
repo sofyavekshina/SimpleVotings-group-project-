@@ -8,7 +8,7 @@ class FormModel(models.Model):
     author = models.ForeignKey(DjangoUser, on_delete=models.SET_NULL, null=True)
     name: models.CharField = models.CharField(max_length=500)   
     description: models.CharField = models.CharField(max_length=1000)
-    code: models.UUIDField = models.UUIDField(default=uuid.uuid4, editable=False, max_length=20)
+    code: models.UUIDField = models.UUIDField(default=uuid.uuid4, editable=False, max_length=20, unique=True)
 
 class QuestionModel(models.Model):
     """Модель вопроса"""
