@@ -1,0 +1,75 @@
+"""Модуль для создание тестовой таблицы"""
+
+import datetime
+import os
+import django
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "forms_site.settings")
+django.setup()
+
+from forms_app.models import *
+
+
+def create_users() -> tuple[DjangoUser]:
+    users: tuple[DjangoUser] = (
+        DjangoUser(username="Alpha", email="alpha@mail.ru", password="qwerty"),
+        DjangoUser(username="Beta", email="beta@mail.ru", password="12345"),
+        DjangoUser(username="DinosavrYT", email="dino@mail.ru", password="uh9AGHS(*&G(DG))"),
+        DjangoUser(username="Delta", email="delta@gmail.com", password="sdoufh9*SBASBA"),
+        DjangoUser(username="Omega", email="omega@yandex.ru", password="[]asASD@")
+    )
+    for user in users:
+        user.save(using="test")
+    return users
+
+def create_forms(users: tuple[DjangoUser]) -> tuple[FormModel]:
+    forms: tuple[FormModel] = (
+        FormModel(author=users[0], name="Форма 1", description="Описание 1"),
+        FormModel(author=users[1], name="Форма 2", description="Описание 2"),
+    )
+    for form in forms:
+        form.save(using="test")
+    return forms
+
+def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
+    questions: tuple[QuestionModel] = (
+        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options={"lorem1": "1", "lorem2": "2", "lorem3": "3"}),
+        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options={"variant1": "10", "variant2": "20", "variant3": "30"}),
+    )
+    for question in questions:
+        question.save(using="test")
+    return questions
+
+def create_answers(questions: tuple[QuestionModel]) -> None:
+    answers: tuple[AnswersModel] = (
+        AnswersModel(question=questions[0], options={"var1": "100", "var2": "200", "var3": "300"}),
+        AnswersModel(question=questions[0], options={"var10": "800", "var20": "900", "var30": "1000"}),
+        AnswersModel(question=questions[1], options={"var100": "12312", "var200": "873972", "var300": "48483994"}),
+        AnswersModel(question=questions[1], options={"labore": "5454", "exercitation": "534534", "enim": "551"}),
+    )
+    for answer in answers:
+        answer.save(using="test")
+    
+def create_answers_on_form(forms: tuple[FormModel]) -> None:
+    answers_on_form: tuple[AnswersOnFormModel] = (
+        AnswersOnFormModel(form=forms[0], answer_time=datetime.time(10, 10, 10)),
+        AnswersOnFormModel(form=forms[0], answer_time=datetime.time(12, 32, 18)),
+        AnswersOnFormModel(form=forms[1], answer_time=datetime.time(20, 20, 20)),
+        AnswersOnFormModel(form=forms[1], answer_time=datetime.time(21, 29, 59)),
+    )
+    for answer_on_form in answers_on_form:
+        answer_on_form.save(using="test")
+
+def main() -> None:
+    if os.path.isfile("test_db.sqlite3"):
+        print("База данных уже создана")
+        return
+    os.system("python manage.py migrate --database=test")
+    users: tuple[DjangoUser] = create_users()
+    forms: tuple[FormModel] = create_forms(users)
+    questions: tuple[QuestionModel] = create_questions(forms)
+    create_answers(questions)
+    create_answers_on_form(forms)
+
+if __name__ == "__main__":
+    main()
