@@ -10,3 +10,6 @@ def create_voting(request):
 def edit_voting(request):
     '''изменение существуещего голосования'''
     return render(request, 'edit_voting.html')
+
+def base(request):
+    return render(request, 'base.html')

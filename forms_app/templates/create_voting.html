@@ -1,11 +1,123 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create</title>
-</head>
-<body>
+{% extends "base.html" %}
+
+{% block title%} Создание {% endblock title%}
+
+{% block main %}
+    <div class="page" id="0">
+            <h2>Введите вопрос голосования:</h2>
+            <input type="text" id="textInput" name="name_of_voting" oninput="checkPage0()" />
+            <div>
+                <button id = "0_to_1" style="display: none;" onclick="Page(1) ">Дальше</button>
+                <button onclick="location.href='http://127.0.0.1:8000/'">Отмена</button>
+            </div>
+    </div>
+
+    <div class="page" id="1" style="display: none;">
+            <h2>Выберите тип голосования:</h2>
+            <input type="radio" id="0" name="type_of_voting" value="one" onclick="checkPage1(1)"/>
+            <label for="0">Выбор одного значения из представленных</label>
+
+            <input type="radio" id="1" name="type_of_voting" value="multi" onclick="checkPage1(1)" />
+            <label for="1">Выбор нескольких значений из представленных</label>
+
+            <input type="radio" id="2" name="type_of_voting" value="text" onclick="checkPage1(0)" />
+            <label for="2">Произвольный текстовый ответ</label>
+
+            <div>
+                <button id="1_to_5" style="display: none;" onclick="Page(5);generatePage5(1)">Дальше</button>
+                <button id="1_to_3" style="display: none;" onclick="Page(3)">Дальше</button>
+                <button onclick="Page(0)">Назад</button>
+            </div>    
+    </div>
+
+    {% comment %} я не знаю почему, но если поставить id = 2 ничего не работает, поэтому тут id = 3 {% endcomment %}
+    <div class="page" id="3" style="display: none;">
+        <h2>Выберите количество вариантов (от 2 до 10)</h2>
+        <input type="number" id="quantityInput" name="quantity" min="2" max="10" oninput="checkPage3()" />
+        <div>
+            <button id="3_to_4" style="display: none;" onclick="Page(4);generatePage4()">Дальше</button>
+            <button onclick="Page(1)">Назад</button>
+        </div> 
+    </div>
+
+    <div class="page" id="4" style="display: none;">
+        <h2>Введите варианты ответов</h2>
+        <div id="inputContainer"></div>
+        <div>
+            <button id="4_to_5" style="display: none;" onclick="Page(5);generatePage5(4)">Дальше</button>
+            <button onclick="Page(3)">Назад</button>
+        </div> 
+    </div>
     
-</body>
-</html>
+    <div class="page" id="5" style="display: none;">
+        <h2>Создать форму?</h2>
+        <div>
+            <button id="finish" onclick="location.href='http://127.0.0.1:8000/'">Создать</button>
+            <button id = "5_to_4" onclick="Page(4)" style="display: none;">Назад</button>
+            <button id = "5_to_1" onclick="Page(1)" style="display: none;">Назад</button>
+            <button onclick="location.href='http://127.0.0.1:8000/'">Отмена</button>
+        </div> 
+    </div>
+
+    <script>
+        function Page(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.style.display = 'none');
+            let next = document.getElementById(pageNum);
+            next.style.display = 'block';
+            if (pageNum == 2){console.log("Нажата кнопка Page(2)2");}
+
+        }
+        function checkPage0() {
+            let text = document.getElementById("textInput").value.trim();
+            document.getElementById("0_to_1").style.display = text ? "block" : "none";
+        }
+        function checkPage1(specialQuestion) {
+            if (specialQuestion == 0){
+                document.getElementById("1_to_5").style.display = "block";
+                document.getElementById("1_to_3").style.display = "none";
+            }
+            else{
+                document.getElementById("1_to_5").style.display = "none";
+                document.getElementById("1_to_3").style.display = "block";
+            }
+        }
+        function checkPage3() {
+            document.getElementById("quantityInput").addEventListener("input", function() {
+                let inputValue = this.value.trim(); 
+                let number = Number(inputValue);
+                document.getElementById("3_to_4").style.display = (this.value !== "" && number <= 10 && number >= 2 && Number.isInteger(number)) ? "block" : "none"
+            });
+        }
+        function checkPage4(number){
+            let block = true
+            for (let i = 1; i <= number; i++){
+                let text = document.getElementById(`inputField${i - 1}`).value.trim();
+                if (text == ""){ 
+                    block = false;
+                }
+            }
+            document.getElementById("4_to_5").style.display = block ? "block" : "none";
+        }
+        function generatePage4() {
+            let inputValue = document.getElementById("quantityInput").value.trim();
+            let number = Number(inputValue);
+            let container = document.getElementById("inputContainer");
+            document.getElementById("4_to_5").style.display = "none";
+            container.innerHTML = ""; 
+            for (let i = 1; i <= number; i++) {
+                let inputField = document.createElement("input");
+                inputField.id = `inputField${i - 1}`;
+                inputField.type = "text";
+                inputField.oninput = function() { checkPage4(number); };
+                container.appendChild(inputField);
+                container.appendChild(document.createElement("br")); // Разрыв строки (чтобы поля шли вертикально)
+            }
+        }
+        function generatePage5(idPageFrom){
+            document.querySelectorAll('[id^="5_to_"]').forEach(element => {
+                element.style.display = "none";
+            });
+            document.getElementById(`5_to_${idPageFrom}`).style.display = "block";
+        }
+    </script>
+{% endblock main %}
