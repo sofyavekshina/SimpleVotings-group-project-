@@ -3,8 +3,6 @@ from django.contrib.auth import update_session_auth_hash
 from django.shortcuts import render, redirect
 from .forms import ProfileForm, CustomPasswordChangeForm
 
-# Create your views here.
-
 @login_required
 def profile_view(request):
     """Страница профиля с редактированием логина, почты и сменой пароля"""
