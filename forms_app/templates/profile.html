@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль</title>
+</head>
+<body>
+    <h1>Профиль пользователя</h1>
+    
+    <h2>Редактирование профиля</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ profile_form.as_p }}
+        <button type="submit" name="save_profile">Сохранить изменения</button>
+    </form>
+
+    <h2>Изменение пароля</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ password_form.as_p }}
+        <button type="submit" name="change_password">Изменить пароль</button>
+    </form>
+    
+    <a href="{% url 'logout' %}">Выйти</a>
+</body>
+</html>
