@@ -1,9 +1,15 @@
 from django.http import HttpRequest
+from django.shortcuts import render
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User as DjangoUser
-
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from django.urls import reverse
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
+from forms_site.settings import EMAIL_HOST_USER
 class User:
     """класс - группировка функций. все методы статичны, а значит их можно легко выкинуть из класса."""
     @staticmethod
@@ -11,9 +17,13 @@ class User:
         """Авторизация пользователя.
         В поле log_in может быть как имя, так и почта.
         Не сохраняет пользователя в системе (при перезагрузке браузера)"""
-        user = DjangoUser.objects.get(email=log_in,password=password)
-        if user is None:
-            user = DjangoUser.objects.get(username=log_in,password=password)
+        try:
+            user = DjangoUser.objects.get(email=log_in,password=password)
+        except DjangoUser.DoesNotExist:
+            try:
+                user = DjangoUser.objects.get(username=log_in,password=password)
+            except DjangoUser.DoesNotExist:
+                return None
         return user
     @staticmethod
     def register(name:str,email:str,password:str,is_admin:bool=False) -> DjangoUser:
@@ -37,47 +47,68 @@ class User:
 
 def login_page(request):
     """Страница входа в систему"""
-    if request.method == "POST":
-        username = request.POST.get('login')
-        password = request.POST.get('password')
-        user: DjangoUser | None = User.auth(username,password)
-        if user is None:
-            messages.error(request, 'Неправильный логин или пароль')
-            return redirect('/login/')
+    try:# убрать после дебага
+        if request.method == "POST":
+            username = request.POST.get('login')
+            password = request.POST.get('password')
+            user: DjangoUser | None = User.auth(username,password)
+            if user is None:
+                messages.error(request, 'Неправильный логин или пароль')
+                return redirect('/login/')
 
-        user.login(request)
-        return redirect('/')
+            user.login(request)
+            return redirect('/')
 
-    return render(request, 'login.html')
+        return render(request, 'login.html')
+    except Exception as e: print(type(e),e) # убрать после дебага
 
 def register_page(request):
     """Страница регистрации."""
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+    try:# убрать после дебага
+        if request.method == 'POST':
+            email = request.POST.get('email')
+            username = request.POST.get('username')
+            password = request.POST.get('password')
 
-        if DjangoUser.objects.filter(email=email).exists():
-            messages.info(request, "Уже есть пользователь с такой почтой!")
-            return redirect('/register/')
+            if DjangoUser.objects.filter(email=email).exists():
+                messages.info(request, "Уже есть пользователь с такой почтой!")
+                return redirect('/register/')
 
-        User.register(username,email,password).login(request)
+            User.register(username,email,password).login(request)
 
-        messages.info(request, "Успешно!")
-        return redirect('/')
+            messages.info(request, "Успешно!")
+            return redirect('/')
 
-    return render(request, 'register.html')
+        return render(request, 'register.html')
+    except Exception as e: print(type(e),e)# убрать после дебага
 
 def forgot_pass(request):
-    """Страница сброса пароля."""
-    if request.method == 'POST':
-        email = request.POST.get('email')
+    """Обработка запроса на сброс пароля"""
+    try:# убрать после дебага
+        if request.method == "POST":
+            email = request.POST.get("email")
+            try:
+                user = DjangoUser.objects.get(email=email)
+            except DjangoUser.DoesNotExist:
+                messages.error(request, "Такой почты нет в системе")
+                return redirect("forgot_pass")
 
-        if DjangoUser.objects.filter(email=email).exists():
-            raise NotImplementedError # почтальон, запингуй когда заработает барахтелка
-            messages.info(request, "Ссылка отправлена на почту.")
-        else:
-            messages.info(request, "Нет такого пользователя.")
-        return redirect('/')
+            """Создание токена и ссылки для сброса пароля"""
+            token = default_token_generator.make_token(user)
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            reset_link = request.build_absolute_uri(reverse("password_reset_confirm", kwargs={"uidb64": uid, "token": token}))
 
-    return render(request, 'forgot_pass.html')
+            """Отправка письма"""
+            send_mail(
+                "Восстановление пароля",
+                f"Для сброса пароля перейдите по ссылке: {reset_link}",
+                EMAIL_HOST_USER,
+                [email],
+                fail_silently=False,
+            )
+
+            messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
+            return redirect("password_reset_done")
+
+        return render(request, "forgot_pass.html")
+    except Exception as e: print(type(e),e)# убрать после дебага

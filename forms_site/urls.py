@@ -14,13 +14,18 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
+#from django.contrib import admin
 from django.urls import path
 from forms_app.views import login_page,register_page,forgot_pass
-
+from django.contrib.auth import views as auth_views
+from django.contrib import admin
+from django.urls import path
+from forms_app import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', login_page, name='login_page'),
     path('register/', register_page, name='register'),
-    path('forgot_pass/',forgot_pass, name="forgot_pass")
+    path('forgot_pass/',forgot_pass, name="forgot_pass"),
+    path("reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
 ]
+
