@@ -55,7 +55,7 @@ ROOT_URLCONF = 'forms_site.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "forms_app" / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

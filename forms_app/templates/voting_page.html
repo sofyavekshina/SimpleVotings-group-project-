@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Страница просмотра моих голосований</title>
+    {% load static %}
+</head>
+
+<body>
+    <header>
+    </header>
+    <main>
+        <form id="sortForm" method="GET" action="{% url 'voting_page' %}">
+            <label for="sort">Сортировать по:</label>
+            <select name="sort" id="sort" onchange="this.form.submit()">
+                <option value="by_date" {% if selected_option == 'by_date' %}selected{% endif %}>По дате создания</option>
+                <option value="by_name" {% if selected_option == 'by_name' %}selected{% endif %}>По названию</option>
+            </select>
+        </form>
+        <form id="delete_form" method="POST" action="{% url 'voting_page' %}">
+            {% csrf_token %}
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Дата создания</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vote in my_votes %}
+                    <tr>
+                        <td>{{vote.name}}</td>
+                        <td>{{vote.creation_date}}</td>
+                        <td>
+                            <button type="submit" name="delete_vote_button" value="{{vote.name}}">Удалить</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+        {% comment %} <a href="{% url 'creation/' %}">Создать новое голосование</a> {% endcomment %}
+    </main>
+    <footer>
+    </footer>
+</body>
+
+</html>
