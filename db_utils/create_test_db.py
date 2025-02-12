@@ -3,6 +3,7 @@
 import datetime
 import os
 import django
+import json
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "forms_site.settings")
 django.setup()
@@ -32,20 +33,30 @@ def create_forms(users: tuple[DjangoUser]) -> tuple[FormModel]:
     return forms
 
 def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
+    options_list: list[dict[str, int]] = [
+        {"lorem1": 1, "lorem2": 2, "lorem3": 3},
+        {"variant1": 10, "variant2": 20, "variant3": 30}
+    ]
     questions: tuple[QuestionModel] = (
-        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options={"lorem1": "1", "lorem2": "2", "lorem3": "3"}),
-        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options={"variant1": "10", "variant2": "20", "variant3": "30"}),
+        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options=json.dumps(options_list[0])),
+        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options=json.dumps(options_list[1])),
     )
     for question in questions:
         question.save(using="test")
     return questions
 
 def create_answers(questions: tuple[QuestionModel]) -> None:
+    options_list: list[dict[str, bool]] = [
+        {"var1": True, "var2": True, "var3": False},
+        {"var10": False, "var20": True, "var30": False},
+        {"var100": True, "var200": True, "var300": True},
+        {"labore": False, "exercitation": True, "enim": True}
+    ]
     answers: tuple[AnswersModel] = (
-        AnswersModel(question=questions[0], options={"var1": "100", "var2": "200", "var3": "300"}),
-        AnswersModel(question=questions[0], options={"var10": "800", "var20": "900", "var30": "1000"}),
-        AnswersModel(question=questions[1], options={"var100": "12312", "var200": "873972", "var300": "48483994"}),
-        AnswersModel(question=questions[1], options={"labore": "5454", "exercitation": "534534", "enim": "551"}),
+        AnswersModel(question=questions[0], options=json.dumps(options_list[0])),
+        AnswersModel(question=questions[0], options=json.dumps(options_list[1])),
+        AnswersModel(question=questions[1], options=json.dumps(options_list[2])),
+        AnswersModel(question=questions[1], options=json.dumps(options_list[3])),
     )
     for answer in answers:
         answer.save(using="test")
