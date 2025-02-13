@@ -4,5 +4,29 @@
 
 {% block main %}
     <p>автор голосования - {{author_of_voting}}</p>
-    <p>название голосования - {{name_of_voting}}</p>
+    <h1>{{name_of_voting}}</h1>
+    <h2>{{description_of_voting}}</h2>
+    <hr>
+    {% for form in forms %}
+        <h3>{{form.text}}</h3>
+        {% if form.is_mandatory %} <h5>*Вопрос является обязательным</h5>{% endif %}
+        {% if form.type == 'text' %}
+        <input type="text">
+        {% elif form.type == 'checkbox' %}
+        <form>
+            {% for op in form.options %}
+                <input type="checkbox" name="cb">
+                <label>{{op}}</label>
+            {% endfor %}
+        </form>
+        {% elif form.type == 'radio' %}
+        <form>
+            {% for op in form.options %}
+                <input type="radio" name="r">
+                <label>{{op}}</label>
+            {% endfor %}
+        </form>
+        {% endif %}
+        <hr>
+    {% endfor %}
 {% endblock main %}
