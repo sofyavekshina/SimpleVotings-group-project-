@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import *
 from django.http import Http404
 import uuid
+import json
 def to_vote(request, code):
     '''проголосовать, форма с кодом code'''
     context = {}
@@ -22,9 +23,10 @@ def to_vote(request, code):
             context['forms'].append({
                 'text' : form.text,
                 'type' : form.question_type,
-                'is_mandatory' : form.is_mandatory,
+                'is_mandatory' : json.dumps(form.is_mandatory),
                 'options_count' : len(form.options),
-                'options' : options
+                'options' : options,
+                'id' : f'form{form.id}',
             })
 
     except FormModel.DoesNotExist:
@@ -32,3 +34,6 @@ def to_vote(request, code):
     except ValueError:
         raise Http404("Your link is incorrect\nCheck your link")
     return render(request, 'voting.html', context)
+
+def base(request):
+    return render(request, 'base.html')

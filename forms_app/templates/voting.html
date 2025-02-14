@@ -9,24 +9,90 @@
     <hr>
     {% for form in forms %}
         <h3>{{form.text}}</h3>
-        {% if form.is_mandatory %} <h5>*Вопрос является обязательным</h5>{% endif %}
+        {% if form.is_mandatory == 'true'%} <h5>*Вопрос является обязательным</h5>{% endif %}
         {% if form.type == 'text' %}
-        <input type="text">
+            <form id = {{form.id}}>
+            <input type="text">
+            </form>
         {% elif form.type == 'checkbox' %}
-        <form>
+            <form id = {{form.id}}>
             {% for op in form.options %}
                 <input type="checkbox" name="cb">
                 <label>{{op}}</label>
             {% endfor %}
-        </form>
+            </form>
         {% elif form.type == 'radio' %}
-        <form>
+            <form id = {{form.id}}>
             {% for op in form.options %}
                 <input type="radio" name="r">
                 <label>{{op}}</label>
             {% endfor %}
-        </form>
+            </form>
         {% endif %}
         <hr>
     {% endfor %}
+    <button onclick="checkButton({{forms}})">Отправить</button>
+    <h4 id='error_message' style="display: none;">Вы ответили не на все обязательные вопросы:</h4>
+    <div id = 'missing_questions'></div>
+
+
+    <script>
+        function checkText(form){
+            console.log(form["is_mandatory"]);
+            if (form["is_mandatory"] == "false"){return true;}
+            let question = document.getElementById(form['id']);
+            let text = question.querySelector('input[type="text"]');
+            console.log(text.value.trim());
+            return text.value.trim();
+        }
+        function checkRadio(form){
+            console.log(form["is_mandatory"]);
+            if (form["is_mandatory"] == "false"){return true;}
+            let question = document.getElementById(form['id']);
+            console.log(question.querySelector('input[type="radio"]:checked'));
+            return question.querySelector('input[type="radio"]:checked');
+        }
+        function checkCheckBox(form){
+            console.log(form["is_mandatory"]);
+            if (form["is_mandatory"] == "false"){return true;}
+            let question = document.getElementById(form['id']);
+            console.log(question.querySelector('input[type="checkbox"]:checked'));
+            return question.querySelector('input[type="checkbox"]:checked');
+        }
+        function checkForm(form){
+            if (form['type'] == 'text'){return checkText(form); }
+            if(form['type'] == 'radio'){return checkRadio(form); }
+            if(form['type'] == 'checkbox'){return checkCheckBox(form); }
+        }
+        function Check(forms){
+            let missing_questions = [];
+            for (let form of forms){
+                console.log(form['id'])
+                if (!checkForm(form)){
+                    missing_questions.push(form);
+                }
+            }
+            return missing_questions;
+        }
+        function checkButton(forms){
+            let missing_questions = Check(forms);
+            if (missing_questions.length == 0){
+                document.getElementById("error_message").style.display = "none";
+                window.location.href = "http://127.0.0.1:8000/";
+            }
+            else{
+                document.getElementById("error_message").style.display = "block";
+            }
+
+            let container = document.getElementById("missing_questions");
+            container.innerHTML = ""; 
+            for (let question of missing_questions){
+                let el = document.createElement("p");
+                el.textContent = question['text'];
+                container.appendChild(el);
+                container.appendChild(document.createElement("br")); // Разрыв строки (чтобы поля шли вертикально)
+            }
+        }
+    </script>
+
 {% endblock main %}
