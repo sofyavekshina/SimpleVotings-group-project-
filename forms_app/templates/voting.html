@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title%} Голосование {% endblock title%}
 
 {% block main %}
@@ -7,56 +6,107 @@
     <h1>{{name_of_voting}}</h1>
     <h2>{{description_of_voting}}</h2>
     <hr>
-    {% for form in forms %}
+    
+    {% for form in forms%}
         <h3>{{form.text}}</h3>
         {% if form.is_mandatory == 'true'%} <h5>*Вопрос является обязательным</h5>{% endif %}
         {% if form.type == 'text' %}
             <form id = {{form.id}}>
-            <input type="text">
+                <input type="text">
             </form>
         {% elif form.type == 'checkbox' %}
             <form id = {{form.id}}>
-            {% for op in form.options %}
-                <input type="checkbox" name="cb">
-                <label>{{op}}</label>
-            {% endfor %}
+                {% for key, op in form.options.items %}
+                    <input type="checkbox" name="cb" id = "{{form.id}}_{{key}}">
+                    <label>{{op}}</label>
+                {% endfor %}
             </form>
         {% elif form.type == 'radio' %}
             <form id = {{form.id}}>
-            {% for op in form.options %}
-                <input type="radio" name="r">
-                <label>{{op}}</label>
-            {% endfor %}
+                {% for key, op in form.options.items %}
+                    <input type="radio" name="r" id = "{{form.id}}_{{key}}">
+                    <label>{{op}}</label>
+                {% endfor %}
             </form>
         {% endif %}
         <hr>
     {% endfor %}
+    
     <button onclick="checkButton({{forms}})">Отправить</button>
     <h4 id='error_message' style="display: none;">Вы ответили не на все обязательные вопросы:</h4>
     <div id = 'missing_questions'></div>
 
 
     <script>
+        function getText(form){
+            let question = document.getElementById(form['id']);
+            let text = question.querySelector('input[type="text"]');
+            return text.value;
+        }
+        function getCheckBox(form){
+            let question = document.getElementById(form['id']);
+            let checkboxes = {}
+            for (let key of form.keys){
+                let cb = question.querySelector(`input[id="${form['id']}_${key}"]`);
+                checkboxes[key] = cb ? cb.checked : false;
+            }
+            return checkboxes;
+        }
+        function getRadio(form){
+            let question = document.getElementById(form['id']);
+            let r = question.querySelector(`input[name="r"]:checked`); //выбранный радио
+            if (r) {
+                let id = r.id;
+                let trimmed = id.substring(id.indexOf("_") + 1); // Обрезаем до нижнего подчеркивания включительно
+                return trimmed;
+            }
+            return null;
+        }
+        function getForm(form){
+            if(form['type'] == 'text'){return getText(form); }
+            if(form['type'] == 'radio'){return getRadio(form); }
+            if(form['type'] == 'checkbox'){return getCheckBox(form); }
+        }
+        function getCSRFToken() {
+            return document.cookie.split('; ')
+                .find(row => row.startsWith('csrftoken='))
+                ?.split('=')[1];
+        }        
+        function sendPost(forms){
+            let data = {};
+            for (let form of forms){
+                data[form['id']] = getForm(form); 
+            }
+            fetch('/success', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('Ответ сервера:', result);
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+            });
+        }
         function checkText(form){
-            console.log(form["is_mandatory"]);
             if (form["is_mandatory"] == "false"){return true;}
             let question = document.getElementById(form['id']);
             let text = question.querySelector('input[type="text"]');
-            console.log(text.value.trim());
             return text.value.trim();
         }
         function checkRadio(form){
-            console.log(form["is_mandatory"]);
             if (form["is_mandatory"] == "false"){return true;}
             let question = document.getElementById(form['id']);
-            console.log(question.querySelector('input[type="radio"]:checked'));
             return question.querySelector('input[type="radio"]:checked');
         }
         function checkCheckBox(form){
-            console.log(form["is_mandatory"]);
             if (form["is_mandatory"] == "false"){return true;}
             let question = document.getElementById(form['id']);
-            console.log(question.querySelector('input[type="checkbox"]:checked'));
             return question.querySelector('input[type="checkbox"]:checked');
         }
         function checkForm(form){
@@ -67,7 +117,6 @@
         function Check(forms){
             let missing_questions = [];
             for (let form of forms){
-                console.log(form['id'])
                 if (!checkForm(form)){
                     missing_questions.push(form);
                 }
@@ -78,7 +127,8 @@
             let missing_questions = Check(forms);
             if (missing_questions.length == 0){
                 document.getElementById("error_message").style.display = "none";
-                window.location.href = "http://127.0.0.1:8000/";
+                sendPost(forms);
+                window.location.href = "http://127.0.0.1:8000/success";
             }
             else{
                 document.getElementById("error_message").style.display = "block";
