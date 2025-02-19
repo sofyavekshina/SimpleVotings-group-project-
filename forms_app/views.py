@@ -4,6 +4,7 @@ from django.http import Http404
 from forms_app.models import FormModel
 
 def voting_page(request):
+    ```Отображение голосований, которые он создал с возможностью их сортировки, удаления, создания новой.```
     selected_option = request.GET.get('sort', 'by_date')
     if isinstance(request.user, AnonymousUser):
         raise Http404
