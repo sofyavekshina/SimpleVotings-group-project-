@@ -45,23 +45,7 @@ def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
         question.save(using="test")
     return questions
 
-def create_answers(questions: tuple[QuestionModel]) -> None:
-    options_list: list[dict[str, bool]] = [
-        {"var1": True, "var2": True, "var3": False},
-        {"var10": False, "var20": True, "var30": False},
-        {"var100": True, "var200": True, "var300": True},
-        {"labore": False, "exercitation": True, "enim": True}
-    ]
-    answers: tuple[AnswersModel] = (
-        AnswersModel(question=questions[0], options=json.dumps(options_list[0])),
-        AnswersModel(question=questions[0], options=json.dumps(options_list[1])),
-        AnswersModel(question=questions[1], options=json.dumps(options_list[2])),
-        AnswersModel(question=questions[1], options=json.dumps(options_list[3])),
-    )
-    for answer in answers:
-        answer.save(using="test")
-    
-def create_answers_on_form(forms: tuple[FormModel]) -> None:
+def create_answers_on_form(forms: tuple[FormModel]) -> tuple[AnswersOnFormModel]:
     answers_on_form: tuple[AnswersOnFormModel] = (
         AnswersOnFormModel(form=forms[0], answer_time=datetime.time(10, 10, 10)),
         AnswersOnFormModel(form=forms[0], answer_time=datetime.time(12, 32, 18)),
@@ -70,6 +54,23 @@ def create_answers_on_form(forms: tuple[FormModel]) -> None:
     )
     for answer_on_form in answers_on_form:
         answer_on_form.save(using="test")
+    return answers_on_form
+
+def create_answers(answers_on_form: tuple[AnswersOnFormModel], questions: tuple[QuestionModel]) -> None:
+    options_list: list[dict[str, bool]] = [
+        {"var1": True, "var2": True, "var3": False},
+        {"var10": False, "var20": True, "var30": False},
+        {"var100": True, "var200": True, "var300": True},
+        {"labore": False, "exercitation": True, "enim": True}
+    ]
+    answers: tuple[AnswersModel] = (
+        AnswersModel(answer_on_form=answers_on_form[0], question=questions[0], options=json.dumps(options_list[0])),
+        AnswersModel(answer_on_form=answers_on_form[1], question=questions[0], options=json.dumps(options_list[1])),
+        AnswersModel(answer_on_form=answers_on_form[2], question=questions[1], options=json.dumps(options_list[2])),
+        AnswersModel(answer_on_form=answers_on_form[3], question=questions[1], options=json.dumps(options_list[3])),
+    )
+    for answer in answers:
+        answer.save(using="test")
 
 def main() -> None:
     if os.path.isfile("test_db.sqlite3"):
@@ -79,8 +80,8 @@ def main() -> None:
     users: tuple[DjangoUser] = create_users()
     forms: tuple[FormModel] = create_forms(users)
     questions: tuple[QuestionModel] = create_questions(forms)
-    create_answers(questions)
-    create_answers_on_form(forms)
+    answers_on_form: tuple[AnswersOnFormModel] = create_answers_on_form(forms)
+    create_answers(answers_on_form, questions)
 
 if __name__ == "__main__":
     main()

@@ -18,14 +18,13 @@ class QuestionModel(models.Model):
     is_mandatory: models.BooleanField = models.BooleanField()
     options: models.JSONField = models.JSONField()
     
-    
-class AnswersModel(models.Model):
-    """Модель ответа"""
-    question = models.ForeignKey(QuestionModel, on_delete=models.CASCADE)
-    options: models.JSONField = models.JSONField()
-    
-    
 class AnswersOnFormModel(models.Model):
     """Модель ответа на форму"""
     form = models.ForeignKey(FormModel, on_delete=models.CASCADE)
     answer_time: models.TimeField = models.TimeField()
+    
+class AnswersModel(models.Model):
+    """Модель ответа"""
+    answer_on_form = models.ForeignKey(AnswersOnFormModel, on_delete=models.CASCADE)
+    question = models.ForeignKey(QuestionModel, on_delete=models.CASCADE)
+    options: models.JSONField = models.JSONField()
