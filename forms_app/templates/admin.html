@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>admin</title>
+    <!--<link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">-->
+</head>
+<body>
+    <div class="container mt-5">
+        <form id="form" class="col-6 mx-auto card p-3 shadow-lg" method="post" enctype="multipart/form-data">
+            <input type="text" name="reported_user" id="reported_user" readonly>
+            <input type="text" name="reporter" id="reporter" readonly>
+            <h1 style="text-align: center;"><span style="color: green;">ура админка</span></h1>
+            {% csrf_token %}
+            {% for i in reports %}
+            <div>
+                {{i.time}} Жалоба на {{i.reported_user}} от {{i.reporter}}: {{i.description}} <button onclick="delete('{{i.reported_user}}','{{i.reporter}}')">Удалить жалобу</button>
+                </form>
+            </div>
+            {% endfor %}
+        </form>
+    </div>
+    <script>
+const form = document.getElementById('form');
+const inp1 = document.getElementById('reported_user');
+const inp2 = document.getElementById('reporter');
+function deletePrep(a,b){
+    inp1.value = a;
+    inp2.value = b;
+    form.submit();
+}
+    </script>
+</body>
+</html>
+<!--<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+</head>
+<body>
+    <div class="container mt-5">
+        <form class="col-6 mx-auto card p-3 shadow-lg" method="post" enctype="multipart/form-data">
+            <h1 style="text-align: center;"><span style="color: green;">SimpleVoting</span></h1>
+            {% csrf_token %}
+            <h3>Login</h3>
+            <hr>
+            {% if messages %}
+            <div class="alert alert-primary" role="alert">
+                {% for message in messages %}
+                {{ message }}
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="exampleInputEmail1">Логин</label>
+                <input type="text" class="form-control" name="username" id="exampleInputEmail1" aria-describedby="emailHelp"
+                    placeholder="Введите имя пользователя или почту" required>
+            </div>
+            <div class="form-group">
+                <label for="exampleInputPassword1">Пароль</label>
+                <input type="password" name="password" class="form-control" id="exampleInputPassword1" placeholder="Пароль" required>
+            </div>
+            <p>Нет аккаунта? <a href="/register/">Регистрация</a> </p>
+            <p>Забыл пароль? <a href="/forgot_pass/">Сброс</a></p>
+            <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+    </div>
+</body>
+</html>-->
