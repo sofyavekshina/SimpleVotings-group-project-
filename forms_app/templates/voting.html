@@ -32,7 +32,7 @@
         <hr>
     {% endfor %}
     
-    <button onclick="checkButton({{forms}})">Отправить</button>
+    <button onclick="checkButton({{forms}}, {{code}})">Отправить</button>
     <h4 id='error_message' style="display: none;">Вы ответили не на все обязательные вопросы:</h4>
     <div id = 'missing_questions'></div>
 
@@ -72,12 +72,12 @@
                 .find(row => row.startsWith('csrftoken='))
                 ?.split('=')[1];
         }        
-        function sendPost(forms){
+        function sendPost(forms, code){
             let data = {};
             for (let form of forms){
                 data[form['id']] = getForm(form); 
             }
-            fetch('/success', {
+            fetch(`/voting/${code}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,6 +88,7 @@
             .then(response => response.json())
             .then(result => {
                 console.log('Ответ сервера:', result);
+                //window.location.href = "http://127.0.0.1:8000/success";
             })
             .catch(error => {
                 console.error('Ошибка:', error);
@@ -123,12 +124,12 @@
             }
             return missing_questions;
         }
-        function checkButton(forms){
+        function checkButton(forms, code){
             let missing_questions = Check(forms);
             if (missing_questions.length == 0){
                 document.getElementById("error_message").style.display = "none";
-                sendPost(forms);
-                window.location.href = "http://127.0.0.1:8000/success";
+                sendPost(forms, code);
+                //window.location.href = "http://127.0.0.1:8000/success";
             }
             else{
                 document.getElementById("error_message").style.display = "block";

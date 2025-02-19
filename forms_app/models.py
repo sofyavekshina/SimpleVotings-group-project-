@@ -16,13 +16,13 @@ class QuestionModel(models.Model):
     text: models.CharField = models.CharField(max_length=1000)
     question_type: models.CharField = models.CharField(max_length=50)
     is_mandatory: models.BooleanField = models.BooleanField()
-    options: models.JSONField = models.JSONField()
+    options: models.JSONField = models.JSONField(null=True, blank=True)
     
     
 class AnswersModel(models.Model):
     """Модель ответа"""
     question = models.ForeignKey(QuestionModel, on_delete=models.CASCADE)
-    options: models.JSONField = models.JSONField()
+    options: models.JSONField = models.JSONField(null=True, blank=True)
     
     
 class AnswersOnFormModel(models.Model):
