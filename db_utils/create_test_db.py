@@ -72,6 +72,16 @@ def create_answers(answers_on_form: tuple[AnswersOnFormModel], questions: tuple[
     for answer in answers:
         answer.save(using="test")
 
+def create_complaints(forms: tuple[FormModel]) -> None:
+    complaints: tuple[ComplaintModel] = (
+        ComplaintModel(form=forms[0], text="Ущемление прав марсиан", datetime=datetime.datetime(year=2010, month=11, day=20, hour=10, minute=20, second=50)),
+        ComplaintModel(form=forms[0], text="Нецензурная лексика", datetime=datetime.datetime(year=2011, month=1, day=2, hour=3, minute=14, second=20)),
+        ComplaintModel(form=forms[1], text="Нарушение авторских прав", datetime=datetime.datetime(year=2020, month=9, day=29, hour=9, minute=20, second=17)),
+        ComplaintModel(form=forms[1], text="Неправильно поставлены вопросы", datetime=datetime.datetime(year=2009, month=10, day=12, hour=1, minute=10, second=12)),
+    )
+    for complaint in complaints:
+        complaint.save(using="test")
+
 def main() -> None:
     if os.path.isfile("test_db.sqlite3"):
         print("База данных уже создана")
@@ -82,6 +92,7 @@ def main() -> None:
     questions: tuple[QuestionModel] = create_questions(forms)
     answers_on_form: tuple[AnswersOnFormModel] = create_answers_on_form(forms)
     create_answers(answers_on_form, questions)
+    create_complaints(forms)
 
 if __name__ == "__main__":
     main()
