@@ -18,11 +18,20 @@
 Пример div'а для отображения диаграммы:
 <div id="chart_div" style="width: 900px; height: 500px;"></div>
 -->
-{% block diagram_js %}
-<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документ</title>
+</head>
+<body>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <script type="text/javascript">
-    google.charts.load('current', {packages: ['corechart', 'bar']});
-    google.charts.setOnLoadCallback(drawChart);
+
+    {% block diagram_load %}
+
+    {% endblock diagram_load %}
 
     function drawChart() {
         var data = google.visualization.arrayToDataTable([
@@ -32,22 +41,15 @@
             {% endfor %}
         ]);
 
-        var options = {
-            title: 'Результаты голосования',
-            chartArea: {width: '50%'},
-            vAxis: {
-                title: 'Количество голосов',
-                minValue: 0
-            },
-            hAxis: {
-                title: 'Варианты ответа'
-            },
-            legend: { position: 'none' }
-        };
+        {% block diagram_options %}
 
-        var chart = new google.visualization.ColumnChart(document.getElementById("{{ div_id }}"));
-        chart.draw(data, options);
+        {% endblock diagram_options %}
+
+        {% block diagram_draw %}
+
+        {% endblock diagram_draw %}
     }
 </script>
 <div id="chart_div" style="width: 900px; height: 500px;"></div>
-{% endblock diagram_js %}
+</body>
+</html>

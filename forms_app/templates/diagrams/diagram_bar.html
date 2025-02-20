@@ -1,0 +1,26 @@
+{% extends "diagrams/base/diagram_base.html" %}
+
+{% block diagram_load %}
+    google.charts.load('current', {packages: ['corechart', 'bar']});
+    google.charts.setOnLoadCallback(drawChart);
+{% endblock diagram_load %}
+
+{% block diagram_options %}
+    var options = {
+        title: 'Результаты голосования',
+        chartArea: {width: '50%'},
+        vAxis: {
+            title: 'Количество голосов',
+            minValue: 0
+        },
+        hAxis: {
+            title: 'Варианты ответа'
+        },
+        legend: { position: 'none' }
+    };
+{% endblock diagram_options %}
+
+{% block diagram_draw %}
+    var chart = new google.visualization.ColumnChart(document.getElementById("{{ div_id }}"));
+    chart.draw(data, options);
+{% endblock diagram_draw %}

@@ -1,0 +1,19 @@
+{% extends "diagrams/base/diagram_base.html" %}
+
+{% block diagram_load %}
+    google.charts.load('current', {packages: ['corechart']});
+    google.charts.setOnLoadCallback(drawChart);
+{% endblock diagram_load %}
+
+{% block diagram_options %}
+    var options = {
+        title: 'Результаты голосования',
+        pieHole: 0.4,
+        sliceVisibilityThreshold: 0,
+    };
+{% endblock diagram_options %}
+
+{% block diagram_draw %}
+    var chart = new google.visualization.PieChart(document.getElementById("{{ div_id }}"));
+    chart.draw(data, options);
+{% endblock diagram_draw %}
