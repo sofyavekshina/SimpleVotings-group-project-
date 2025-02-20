@@ -33,3 +33,49 @@ class ComplaintModel(models.Model):
     form = models.ForeignKey(FormModel, on_delete=models.CASCADE) # Форма, на которую написана жалоба
     text: models.TextField = models.TextField(blank=False) # Текст жалобы
     datetime: models.DateTimeField = models.DateTimeField() # Время, когда жалоба была подана
+
+def get_form_context(code: uuid.UUID) -> dict:
+    """Возвращает словарь вида {
+    \"name\": \"Название формы\",
+    \"author\": \"Автор формы\",
+    \"description\": \"Описание формы\",
+    \"questions\": [
+        {
+            \"name\": \"Текст вопроса\",
+            \"options\": [
+                {
+                    \"name\": \"Текст варианта ответа\",
+                    \"voted\": Процент голосов,
+                },
+                ...
+            ]
+        },
+        ...
+    ]
+}
+
+    :param code: uuid формы
+    :type code: uuid.UUID
+    :return: Словарь контекста
+    :rtype: dict
+    """
+
+    context = {}
+    form = FormModel.objects.get(code = code)
+    questions = QuestionModel.objects.filter(form = form)
+    voted_count = AnswersOnFormModel.objects.filter(form = form).count()
+
+    context["name"] = form.name
+    context["author"] = f"{form.author.first_name} {form.author.last_name}"
+    context["description"] = form.description
+    context["questions"] = []
+    for question in questions:
+        context["questions"].append({"name": question.text, "options": []})
+        for name, voted in question.options.items():
+            if voted_count != 0:
+                voted_percent = int(round(voted / voted_count * 100))
+            else:
+                voted_percent = 0
+            context["questions"][-1]["options"].append({"name": name, "voted": voted_percent})
+    
+    return context
