@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% comment %}
+Если надо, подправлю названия css-классов
+{% endcomment %}
+
 {% block title %}Результаты голосования{% endblock title %}
 
 {% block head %}
@@ -28,7 +32,7 @@
             <button class="form-main-navigation-button" type="button">Отдельные ответы</button>
         </div>
         <div class="form-main-content">
-            <div class="form-main-content-type form-main-content-results">
+            <div class="form-main-content-type form-main-content-results inactive">
                 {% for quesion in form.questions %}
                 <div class="form-main-content-results-quesion">
                     <div class="form-main-content-results-quesion-name">
@@ -54,6 +58,29 @@
                 <div class="form-main-content-separate-search">
                     <input class="form-main-content-separate-search-input" type="text">
                     <button class="from-main-content-separate-search-button" type="button">Найти</button>
+                </div>
+                <div class="form-main-content-separate-answers">
+                    {% for answer in answers %}
+                    <div class="form-main-content-separate-answers-answer">
+                        {% for quesion in answer.questions %}
+                        <div class="form-main-content-separate-answers-answer-quesion">
+                            <div class="form-main-content-separate-answers-answer-quesion-name">
+                                <h3 class="form-main-content-separate-answers-answer-quesion-name-text">{{ quesion.name }}</h3>
+                            </div>
+                            <div class="form-main-content-separate-answers-answer-quesion-options">
+                                <ul class="form-main-content-separate-answers-answer-quesion-options-list">
+                                    {% for option in quesion.options %}
+                                    <li class="form-main-content-separate-answers-answer-quesion-options-list-item">
+                                        <p class="form-main-content-separate-answers-answer-quesion-options-list-item-name">{{ option.name }}</p>
+                                        <p class="form-main-content-separate-answers-answer-quesion-options-list-item-voted">{{ option.voted }}%</p>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
