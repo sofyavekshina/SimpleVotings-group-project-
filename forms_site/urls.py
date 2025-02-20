@@ -16,8 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from forms_app.views import results_page
+from forms_app.views import results_test
 
 urlpatterns = [
-    path('results', results_page),
+    path('results/<str:code>', results_test),
 ]
