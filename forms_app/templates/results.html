@@ -11,6 +11,27 @@
     .inactive {
         display: none;
     }
+    .form-main-content-separate-answers-answer-question-options-list-item {
+        display: flex;
+        align-items: center;
+    }
+    .form-main-content-separate-answers-answer-question-options-list-item-voted {
+        width: 10px;
+        height: 10px;
+        margin-right: 10px
+    }
+    .question-type-radio {
+        border-radius: 10px;
+    }
+    .question-type-checkbox {
+        border-radius: 2px;
+    }
+    .option-voted-True {
+        background-color: green;
+    }
+    .option-voted-False {
+        background-color: red;
+    }
 </style>
 {% endblock head %}
 
@@ -32,18 +53,18 @@
             <button class="form-main-navigation-button" type="button">Отдельные ответы</button>
         </div>
         <div class="form-main-content">
-            <div class="form-main-content-type form-main-content-results">
-                {% for quesion in form.questions %}
-                <div class="form-main-content-results-quesion">
-                    <div class="form-main-content-results-quesion-name">
-                        <h3 class="form-main-content-results-quesion-name-text">{{ quesion.name }}</h3>
+            <div class="form-main-content-type form-main-content-results inactive">
+                {% for question in form.questions %}
+                <div class="form-main-content-results-question">
+                    <div class="form-main-content-results-question-name">
+                        <h3 class="form-main-content-results-question-name-text">{{ question.name }}</h3>
                     </div>
-                    <div class="form-main-content-results-quesion-options">
-                        <ul class="form-main-content-results-quesion-options-list">
-                            {% for option in quesion.options %}
-                            <li class="form-main-content-results-quesion-options-list-item">
-                                <p class="form-main-content-results-quesion-options-list-item-name">{{ option.name }}</p>
-                                <p class="form-main-content-results-quesion-options-list-item-voted">{{ option.voted }}%</p>
+                    <div class="form-main-content-results-question-options">
+                        <ul class="form-main-content-results-question-options-list">
+                            {% for option in question.options %}
+                            <li class="form-main-content-results-question-options-list-item">
+                                <p class="form-main-content-results-question-options-list-item-name">{{ option.name }}</p>
+                                <p class="form-main-content-results-question-options-list-item-voted">{{ option.voted }}%</p>
                             </li>
                             {% endfor %}
                         </ul>
@@ -54,7 +75,7 @@
             <div class="form-main-content-type form-main-content-graphics">
 
             </div>
-            <div class="form-main-content-type form-main-content-separate inactive">
+            <div class="form-main-content-type form-main-content-separate">
                 <div class="form-main-content-separate-search">
                     <input class="form-main-content-separate-search-input" type="text">
                     <button class="from-main-content-separate-search-button" type="button">Найти</button>
@@ -62,26 +83,28 @@
                 <div class="form-main-content-separate-answers">
                     {% for answer in answers %}
                     <div class="form-main-content-separate-answers-answer">
-                        {% for quesion in answer.questions %}
-                        <div class="form-main-content-separate-answers-answer-quesion">
-                            <div class="form-main-content-separate-answers-answer-quesion-name">
-                                <h3 class="form-main-content-separate-answers-answer-quesion-name-text">{{ quesion.name }}</h3>
+                        {% for question in answer.questions %}
+                        <div class="form-main-content-separate-answers-answer-question">
+                            <div class="form-main-content-separate-answers-answer-question-name">
+                                <h3 class="form-main-content-separate-answers-answer-question-name-text">{{ question.name }}</h3>
                             </div>
-                            {% if question.type == "radio" or question.type == "checkbox" %}
-                            <div class="form-main-content-separate-answers-answer-quesion-options">
-                                <ul class="form-main-content-separate-answers-answer-quesion-options-list">
-                                    {% for option in quesion.options %}
-                                    <li class="form-main-content-separate-answers-answer-quesion-options-list-item">
-                                        <span class="{{ question.type }}_{{ option.voted }}">%</span>
-                                        <p class="form-main-content-separate-answers-answer-quesion-options-list-item-name">{{ option.name }}</p>
+                            {% if question.type == 'radio' or question.type == 'checkbox' %}
+                            <div class="form-main-content-separate-answers-answer-question-options">
+                                <ul class="form-main-content-separate-answers-answer-question-options-list">
+                                    {% for option in question.options %}
+                                    <li class="form-main-content-separate-answers-answer-question-options-list-item">
+                                        <div class="form-main-content-separate-answers-answer-question-options-list-item-voted question-type-{{ question.type }} option-voted-{{ option.voted }}"></div>
+                                        <p class="form-main-content-separate-answers-answer-question-options-list-item-name">{{ option.name }}</p>
                                     </li>
                                     {% endfor %}
                                 </ul>
                             </div>
-                            {% elif question.type == "text" %}
+                            {% elif question.type == 'text' %}
                             <div class="form-main-content-separate-answers-answer-question-text_answer">
                                 <p class="form-main-content-separate-answers-answer-question-text_answer-text">{{ question.text }}</p>
                             </div>
+                            {% else %}
+                            <p>Неверный тип вопроса</p>
                             {% endif %}
                         </div>
                         {% endfor %}
