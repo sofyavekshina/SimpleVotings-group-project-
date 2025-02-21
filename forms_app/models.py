@@ -36,16 +36,16 @@ class ComplaintModel(models.Model):
 
 def get_form_context(code: uuid.UUID) -> dict:
     """Возвращает словарь вида {
-    \"name\": \"Название формы\",
-    \"author\": \"Автор формы\",
-    \"description\": \"Описание формы\",
-    \"questions\": [
+    "name": "Название формы",
+    "author": "Автор формы",
+    "description": "Описание формы",
+    "questions": [
         {
-            \"name\": \"Текст вопроса\",
-            \"options\": [
+            "name": "Текст вопроса",
+            "options": [
                 {
-                    \"name\": \"Текст варианта ответа\",
-                    \"voted\": Процент голосов,
+                    "name": "Текст варианта ответа",
+                    "voted": Процент голосов,
                 },
                 ...
             ]
@@ -77,5 +77,59 @@ def get_form_context(code: uuid.UUID) -> dict:
             else:
                 voted_percent = 0
             context["questions"][-1]["options"].append({"name": name, "voted": voted_percent})
+    
+    return context
+
+def get_answers_context(code: uuid.UUID) -> list:
+    """Возвращает список вида [
+    {
+        "questions": [
+            {
+                "name": "Текст вопроса",
+                "type": "Тип вопроса",
+                "options": [ # Если тип вопроса radio или checkbox
+                    {
+                        "name": "Текст варианта ответа",
+                        "voted": Проголосовали за этот вариант, или нет. Тип bool
+                    },
+                    ...
+                ]
+                "text": "Текст ответа" # Если тип вопроса text
+            },
+            ...
+        ]
+    },
+    ...
+]
+
+    :param code: uuid формы
+    :type code: uuid.UUID
+    :return: Словарь контекста
+    :rtype: list
+    """
+
+    context = []
+    form = FormModel.objects.get(code = code)
+    answer_forms = AnswersOnFormModel.objects.filter(form = form)
+
+    for answer_form in answer_forms:
+        answers = AnswersModel.objects.filter(answer_on_form = answer_form)
+        context.append({"questions": []})
+        for answer in answers:
+            question = answer.question
+            context[-1]["questions"].append({
+                "name": question.text,
+                "type": question.question_type,
+            })
+
+            if question.question_type == "radio" or question.question_type == "checkbox":
+                context[-1]["questions"][-1]["options"] = []
+                for name, voted in answer.options.items():
+                    context[-1]["questions"][-1]["options"].append({
+                        "name": name,
+                        "voted": voted
+                    })
+            elif question.question_type == "text":
+                context[-1]["questions"][-1]["text"] = answer.options["text"]
     
     return context
