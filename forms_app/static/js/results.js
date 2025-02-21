@@ -1,4 +1,4 @@
-function get_section(section) {
+function load_section(section) {
     let request = new XMLHttpRequest()
     request.onload = function() {
         let content = document.querySelector(".form-main-content")
@@ -10,5 +10,8 @@ function get_section(section) {
 
 let buttons = document.querySelectorAll(".form-main-navigation-button")
 for (let button of buttons) {
-    button.addEventListener("click", function () { get_section(button.value) } )
+    button.addEventListener("click", function () { load_section(button.value) } )
 }
+
+if (document.querySelector(".form-main-content").children.length == 0)
+    load_section("general")
