@@ -1,0 +1,37 @@
+<div class="form-main-content-type form-main-content-separate">
+    <div class="form-main-content-separate-search">
+        <input class="form-main-content-separate-search-input" type="text">
+        <button class="from-main-content-separate-search-button" type="button">Найти</button>
+    </div>
+    <div class="form-main-content-separate-answers">
+        {% for answer in answers %}
+        <div class="form-main-content-separate-answers-answer">
+            {% for question in answer.questions %}
+            <div class="form-main-content-separate-answers-answer-question">
+                <div class="form-main-content-separate-answers-answer-question-name">
+                    <h3 class="form-main-content-separate-answers-answer-question-name-text">{{ question.name }}</h3>
+                </div>
+                {% if question.type == 'radio' or question.type == 'checkbox' %}
+                <div class="form-main-content-separate-answers-answer-question-options">
+                    <ul class="form-main-content-separate-answers-answer-question-options-list">
+                        {% for option in question.options %}
+                        <li class="form-main-content-separate-answers-answer-question-options-list-item">
+                            <div class="form-main-content-separate-answers-answer-question-options-list-item-voted question-type-{{ question.type }} option-voted-{{ option.voted }}"></div>
+                            <p class="form-main-content-separate-answers-answer-question-options-list-item-name">{{ option.name }}</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% elif question.type == 'text' %}
+                <div class="form-main-content-separate-answers-answer-question-text_answer">
+                    <p class="form-main-content-separate-answers-answer-question-text_answer-text">{{ question.text }}</p>
+                </div>
+                {% else %}
+                <p>Неверный тип вопроса</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
