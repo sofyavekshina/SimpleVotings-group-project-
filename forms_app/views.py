@@ -5,6 +5,19 @@ from django.shortcuts import render
 from django.contrib.auth.models import User
 from forms_app.models import AnswersModel, AnswersOnFormModel, FormModel, QuestionModel, get_answers_context, get_form_context
 
+def results_general_section(request: HttpRequest, code: str) -> HttpResponse:
+    context = {}
+    context["form"] = get_form_context(code)
+    return render(request, "results_general.html", context)
+
+def results_graphics_section(request: HttpRequest, code: str) -> HttpResponse:
+    """view-функция для секции с графиками"""
+
+def results_separate_section(request: HttpRequest, code: str) -> HttpResponse:
+    context = {}
+    context["answers"] = get_answers_context(code)
+    return render(request, "results_separate.html", context)
+
 def results_test(request: HttpRequest, code: str) -> HttpResponse:
     context = {}
 

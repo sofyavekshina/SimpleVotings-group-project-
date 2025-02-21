@@ -45,7 +45,8 @@ def get_form_context(code: uuid.UUID) -> dict:
             "options": [
                 {
                     "name": "Текст варианта ответа",
-                    "voted": Процент голосов,
+                    "voted": Кол-во голосов,
+                    "voted_percent": Процент голосов
                 },
                 ...
             ]
@@ -70,13 +71,18 @@ def get_form_context(code: uuid.UUID) -> dict:
     context["description"] = form.description
     context["questions"] = []
     for question in questions:
-        context["questions"].append({"name": question.text, "options": []})
-        for name, voted in question.options.items():
-            if voted_count != 0:
-                voted_percent = int(round(voted / voted_count * 100))
-            else:
-                voted_percent = 0
-            context["questions"][-1]["options"].append({"name": name, "voted": voted_percent})
+        if question.question_type == "radio" or question.question_type == "checkbox":
+            context["questions"].append({"name": question.text, "options": []})
+            for name, voted in question.options.items():
+                if voted_count != 0:
+                    voted_percent = int(round(voted / voted_count * 100))
+                else:
+                    voted_percent = 0
+                context["questions"][-1]["options"].append({
+                    "name": name,
+                    "voted": voted,
+                    "voted_percent": voted_percent
+                    })
     
     return context
 
