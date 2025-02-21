@@ -16,11 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from forms_app.views import results_general_section, results_graphics_section, results_separate_section, results_test
+from forms_app.views import results_general_section, results_graphics_section, results_page, results_separate_section, results_test
 
 urlpatterns = [
     path("results/<str:code>/sections/general", results_general_section),
     path("results/<str:code>/sections/graphics", results_graphics_section),
     path("results/<str:code>/sections/separate", results_separate_section),
-    path("results/<str:code>/test", results_test),
+    path("results/<str:code>", results_page),
 ]

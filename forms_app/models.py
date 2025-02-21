@@ -38,7 +38,26 @@ def get_form_context(code: uuid.UUID) -> dict:
     """Возвращает словарь вида {
     "name": "Название формы",
     "author": "Автор формы",
-    "description": "Описание формы",
+    "description": "Описание формы"
+}
+
+    :param code: uuid формы
+    :type code: uuid.UUID
+    :return: Словарь контекста
+    :rtype: dict
+    """
+    
+    context = {}
+    form = FormModel.objects.get(code = code)
+
+    context["name"] = form.name
+    context["author"] = f"{form.author.first_name} {form.author.last_name}"
+    context["description"] = form.description
+
+    return context
+
+def get_general_context(code: uuid.UUID) -> dict:
+    """Возвращает словарь вида {
     "questions": [
         {
             "name": "Текст вопроса",
@@ -66,9 +85,6 @@ def get_form_context(code: uuid.UUID) -> dict:
     questions = QuestionModel.objects.filter(form = form)
     voted_count = AnswersOnFormModel.objects.filter(form = form).count()
 
-    context["name"] = form.name
-    context["author"] = f"{form.author.first_name} {form.author.last_name}"
-    context["description"] = form.description
     context["questions"] = []
     for question in questions:
         if question.question_type == "radio" or question.question_type == "checkbox":
@@ -86,7 +102,7 @@ def get_form_context(code: uuid.UUID) -> dict:
     
     return context
 
-def get_answers_context(code: uuid.UUID) -> list:
+def get_separate_context(code: uuid.UUID) -> list:
     """Возвращает список вида [
     {
         "questions": [
