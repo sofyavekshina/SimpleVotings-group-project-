@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% comment %}
 Если надо, подправлю названия css-классов
@@ -8,32 +9,7 @@
 
 {% block head %}
 {% comment %} Временный css {% endcomment %}
-<style>
-    .inactive {
-        display: none;
-    }
-    .form-main-content-separate-answers-answer-question-options-list-item {
-        display: flex;
-        align-items: center;
-    }
-    .form-main-content-separate-answers-answer-question-options-list-item-voted {
-        width: 10px;
-        height: 10px;
-        margin-right: 10px
-    }
-    .question-type-radio {
-        border-radius: 10px;
-    }
-    .question-type-checkbox {
-        border-radius: 2px;
-    }
-    .option-voted-True {
-        background-color: green;
-    }
-    .option-voted-False {
-        background-color: red;
-    }
-</style>
+<link rel="stylesheet" href="{% static "css/results_tmp.css" %}">
 {% endblock head %}
 
 {% block main %}

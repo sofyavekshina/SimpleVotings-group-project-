@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from forms_app.views import results_general_section, results_graphics_section, results_page, results_separate_section, results_test
+from forms_app.views import results_general_section, results_graphics_section, results_page, results_separate_section
 
 urlpatterns = [
     path("results/<str:code>/sections/general", results_general_section),
