@@ -1,12 +1,18 @@
 function load_section(section) {
     let request = new XMLHttpRequest()
     request.onload = function() {
+        let old_scripts = document.head.querySelectorAll(".section-script")
+        for (let script of old_scripts) {
+            script.remove()
+        }
+
         let content = document.querySelector(".form-main-content")
         content.innerHTML = request.responseText
-        let scripts = content.querySelectorAll("script")
-        for (let script of scripts) {
+        let new_scripts = content.querySelectorAll("script")
+        for (let script of new_scripts) {
             let script_element = document.createElement("script")
             script_element.src = script.src
+            script_element.classList.add("section-script")
             document.head.appendChild(script_element)
             script.remove()
         }
