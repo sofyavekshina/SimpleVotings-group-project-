@@ -3,6 +3,13 @@ function load_section(section) {
     request.onload = function() {
         let content = document.querySelector(".form-main-content")
         content.innerHTML = request.responseText
+        let scripts = content.querySelectorAll("script")
+        for (let script of scripts) {
+            let script_element = document.createElement("script")
+            script_element.src = script.src
+            document.head.appendChild(script_element)
+            script.remove()
+        }
     }
     request.open("GET", `sections/${section}`, true)
     request.send()

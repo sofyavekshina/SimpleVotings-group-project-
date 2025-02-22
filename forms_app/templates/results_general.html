@@ -1,3 +1,7 @@
+{% load static %}
+<link rel="stylesheet" href="{% static "css/results_general.css" %}">
+<script src="{% static "js/results_general.js" %}"></script>
+
 <div class="form-main-content-type form-main-content-general">
     {% for question in general.questions %}
     <div class="form-main-content-general-question">
@@ -9,7 +13,10 @@
                 {% for option in question.options %}
                 <li class="form-main-content-general-question-options-list-item">
                     <p class="form-main-content-general-question-options-list-item-name">{{ option.name }}</p>
-                    <p class="form-main-content-general-question-options-list-item-voted">{{ option.voted_percent }}%</p>
+                    <p class="form-main-content-general-question-options-list-item-voted_percent">{{ option.voted_percent }}%</p>
+                    <div class="form-main-content-general-question-options-list-item-voted">
+                        <p class="form-main-content-general-question-options-list-item-voted-text">{{ option.voted }}</p>
+                    </div>
                 </li>
                 {% endfor %}
             </ul>

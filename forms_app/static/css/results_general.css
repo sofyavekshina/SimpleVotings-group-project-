@@ -1,0 +1,7 @@
+.form-main-content-general-question-options-list-item-voted {
+    position: absolute;
+    display: none;
+}
+.form-main-content-general-question-options-list-item:hover .form-main-content-general-question-options-list-item-voted {
+    display: block;
+}
