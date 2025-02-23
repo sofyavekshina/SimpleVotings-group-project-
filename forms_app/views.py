@@ -18,7 +18,10 @@ from datetime import datetime
 
 @login_required
 def profile_view(request):
-    return render(request, "profile.html")
+    # Проверка, есть ли профиль пользователя
+    if not hasattr(request.user, 'profile'):  # Например, если у пользователя нет профиля
+        return redirect('register')  # Переадресация на страницу регистрации
+    return render(request, "profile.html", {'user': request.user})
 
 class FormModelView:
     """Модель формы"""
