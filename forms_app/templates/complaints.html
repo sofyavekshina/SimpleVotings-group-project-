@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page_title }}</title>
+</head>
+<body>
+    <h2>Жалобы</h2>
+    <hr/>
+    {%for d in data%}
+        <p>Дата: {{d.datetime}}, id формы: {{d.form_id}}</p>
+        <p>{{d.text}}</p>
+        <hr/>
+    {%endfor%}
+    <a href="/write_complaint/">Написать жалобу</a>
+</body>
+</html>
+
+

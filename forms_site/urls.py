@@ -16,7 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from forms_app import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('complaints/', views.complaints_page),
+    path('write_complaint/', views.write_complaint_page),
 ]
