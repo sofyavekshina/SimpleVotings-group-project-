@@ -134,4 +134,68 @@ def base(request):
 
 def success(request):
     return render(request, 'success.html')
+def login_page(request):
+    """Страница входа в систему"""
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(username=username, password=password)
+        if user is None:
+            messages.error(request, 'Неправильный логин или пароль')
+            return redirect('/login/')
+        login(request, user)
+        return redirect('/')
+    return render(request, 'login.html')
 
+def register_page(request):
+    """Страница регистрации."""
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        if DjangoUser.objects.filter(email=email).exists():
+            messages.info(request, "Уже есть пользователь с такой почтой!")
+            return redirect('/register/')
+        user = DjangoUser.objects.create_user(username=username, email=email, password=password)
+        login(request, user)
+        messages.info(request, "Успешно!")
+        return redirect('/')
+    return render(request, 'register.html')
+
+def forgot_pass(request):
+    """Обработка запроса на сброс пароля"""
+    if request.method == "POST":
+        email = request.POST.get("email")
+        try:
+            user = DjangoUser.objects.get(email=email)
+        except DjangoUser.DoesNotExist:
+            messages.error(request, "Такой почты нет в системе")
+            return redirect("forgot_pass")
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        reset_link = request.build_absolute_uri(reverse("pass_reset_confirm", kwargs={"uidb64": uid, "token": token}))
+        send_mail("Восстановление пароля", f"Для сброса пароля перейдите по ссылке: {reset_link}", EMAIL_HOST_USER, [email], fail_silently=False)
+        messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
+        return render(request, "pass_reset_done.html")
+    return render(request, "forgot_pass.html")
+
+def pass_reset_confirm(request, uidb64, token):
+    """Страница подтверждения сброса пароля."""
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        user = DjangoUser.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, DjangoUser.DoesNotExist):
+        user = None
+    if user is not None and default_token_generator.check_token(user, token):
+        if request.method == 'POST':
+            form = SetPasswordForm(user, request.POST)
+            if form.is_valid():
+                form.save()
+                messages.info(request, "Пароль успешно изменён.")
+                return redirect('/login')
+        else:
+            form = SetPasswordForm(user)
+        return render(request, 'pass_reset_confirm.html', {'form': form})
+    else:
+        messages.error(request, "Ссылка для сброса пароля недействительна.")
+        return redirect('forgot_pass')
