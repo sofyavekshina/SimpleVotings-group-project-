@@ -26,7 +26,7 @@ class AnswersModel(models.Model):
     """Модель ответа"""
     answer_on_form = models.ForeignKey(AnswersOnFormModel, on_delete=models.CASCADE) # Ответ на форму, к которому принадлежит ответ
     question = models.ForeignKey(QuestionModel, on_delete=models.CASCADE) # Вопрос, к которому принадлежит ответ
-    options: models.JSONField = models.JSONField() # JSON вопросов и значений True или False в зависимости от того, на что ответил человек
+    options: models.JSONField = models.JSONField(null=True, blank=True) # JSON вопросов и значений True или False в зависимости от того, на что ответил человек
     
 class ComplaintModel(models.Model):
     """Модель жалобы"""
