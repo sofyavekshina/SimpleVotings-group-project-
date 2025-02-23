@@ -3,6 +3,7 @@
 import datetime
 import os
 import django
+import json
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "forms_site.settings")
 django.setup()
@@ -32,25 +33,25 @@ def create_forms(users: tuple[DjangoUser]) -> tuple[FormModel]:
     return forms
 
 def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
+    options_list: list[dict[str, int]] = [
+        {"lorem1": 1, "lorem2": 2, "lorem3": 3},
+        {"variant1": 10, "variant2": 20, "variant3": 30}
+    ]
     questions: tuple[QuestionModel] = (
-        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options={"lorem1": "1", "lorem2": "2", "lorem3": "3"}),
-        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options={"variant1": "10", "variant2": "20", "variant3": "30"}),
+        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="text", is_mandatory=True, options={}),
+        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="checkbox", is_mandatory=False, options={"variant1": "10", "variant2": "20", "variant3": "30"}),
+        QuestionModel(form=forms[1], text="Lorem ipsum odor amet, consectetuer adipiscing elit", question_type="radio", is_mandatory=True, options={"variant1": "a", "variant2": "b", "variant3": "c"}),
+        QuestionModel(form=forms[1], text="In molestie dictum enim aenean Placerat Platea.", question_type="radio", is_mandatory=False, options={"variant1": "x", "variant2": "y", "variant3": "z"}),
+        QuestionModel(form=forms[1], text="Elementum molestie habitasse dignissim; orci ligula vitae sit", question_type="text", is_mandatory=True, options={}),
+        QuestionModel(form=forms[1], text="Massa integer mollis aenean maecenas ex habitasse quam vestibulum consectetur.", question_type="checkbox", is_mandatory=True, options={"variant1": "kek", "variant2": "lol"}),
+        QuestionModel(form=forms[1], text="Aultricies turpis scelerisque ut nullam laoreet torquent", question_type="radio", is_mandatory=True, options={"variant1": "Yes", "variant2": "No", "variant3": "Maybe", "variant4": "IDK"}),
     )
+
     for question in questions:
         question.save(using="test")
     return questions
 
-def create_answers(questions: tuple[QuestionModel]) -> None:
-    answers: tuple[AnswersModel] = (
-        AnswersModel(question=questions[0], options={"var1": "100", "var2": "200", "var3": "300"}),
-        AnswersModel(question=questions[0], options={"var10": "800", "var20": "900", "var30": "1000"}),
-        AnswersModel(question=questions[1], options={"var100": "12312", "var200": "873972", "var300": "48483994"}),
-        AnswersModel(question=questions[1], options={"labore": "5454", "exercitation": "534534", "enim": "551"}),
-    )
-    for answer in answers:
-        answer.save(using="test")
-    
-def create_answers_on_form(forms: tuple[FormModel]) -> None:
+def create_answers_on_form(forms: tuple[FormModel]) -> tuple[AnswersOnFormModel]:
     answers_on_form: tuple[AnswersOnFormModel] = (
         AnswersOnFormModel(form=forms[0], answer_time=datetime.time(10, 10, 10)),
         AnswersOnFormModel(form=forms[0], answer_time=datetime.time(12, 32, 18)),
@@ -59,6 +60,33 @@ def create_answers_on_form(forms: tuple[FormModel]) -> None:
     )
     for answer_on_form in answers_on_form:
         answer_on_form.save(using="test")
+    return answers_on_form
+
+def create_answers(answers_on_form: tuple[AnswersOnFormModel], questions: tuple[QuestionModel]) -> None:
+    options_list: list[dict[str, bool]] = [
+        {"var1": True, "var2": True, "var3": False},
+        {"var10": False, "var20": True, "var30": False},
+        {"var100": True, "var200": True, "var300": True},
+        {"labore": False, "exercitation": True, "enim": True}
+    ]
+    answers: tuple[AnswersModel] = (
+        AnswersModel(answer_on_form=answers_on_form[0], question=questions[0], options=options_list[0]),
+        AnswersModel(answer_on_form=answers_on_form[1], question=questions[0], options=options_list[1]),
+        AnswersModel(answer_on_form=answers_on_form[2], question=questions[1], options=options_list[2]),
+        AnswersModel(answer_on_form=answers_on_form[3], question=questions[1], options=options_list[3]),
+    )
+    for answer in answers:
+        answer.save(using="test")
+
+def create_complaints(forms: tuple[FormModel]) -> None:
+    complaints: tuple[ComplaintModel] = (
+        ComplaintModel(form=forms[0], text="Ущемление прав марсиан", datetime=datetime.datetime(year=2010, month=11, day=20, hour=10, minute=20, second=50)),
+        ComplaintModel(form=forms[0], text="Нецензурная лексика", datetime=datetime.datetime(year=2011, month=1, day=2, hour=3, minute=14, second=20)),
+        ComplaintModel(form=forms[1], text="Нарушение авторских прав", datetime=datetime.datetime(year=2020, month=9, day=29, hour=9, minute=20, second=17)),
+        ComplaintModel(form=forms[1], text="Неправильно поставлены вопросы", datetime=datetime.datetime(year=2009, month=10, day=12, hour=1, minute=10, second=12)),
+    )
+    for complaint in complaints:
+        complaint.save(using="test")
 
 def main() -> None:
     if os.path.isfile("test_db.sqlite3"):
@@ -68,8 +96,9 @@ def main() -> None:
     users: tuple[DjangoUser] = create_users()
     forms: tuple[FormModel] = create_forms(users)
     questions: tuple[QuestionModel] = create_questions(forms)
-    create_answers(questions)
-    create_answers_on_form(forms)
+    answers_on_form: tuple[AnswersOnFormModel] = create_answers_on_form(forms)
+    create_answers(answers_on_form, questions)
+    create_complaints(forms)
 
 if __name__ == "__main__":
     main()
