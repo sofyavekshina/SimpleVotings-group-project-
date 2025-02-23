@@ -11,6 +11,8 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from forms_site.settings import EMAIL_HOST_USER
 from django.contrib.auth import authenticate
+from django.utils.http import urlsafe_base64_decode
+from django.contrib.auth.forms import SetPasswordForm
 class UserFunctions:
     """класс - группировка функций. все методы статичны, а значит их можно легко выкинуть из класса."""
     @staticmethod
@@ -106,3 +108,27 @@ def forgot_pass(request):
         return render(request,"pass_reset_done.html")
 
     return render(request, "forgot_pass.html")
+def pass_reset_confirm(request, uidb64, token):
+    """Страница подтверждения сброса пароля."""
+    try:
+        uid = urlsafe_base64_decode(uidb64).decode()
+        user = DjangoUser.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, DjangoUser.DoesNotExist):
+        user = None
+
+    # Проверка токена
+    if user is not None and default_token_generator.check_token(user, token):
+        if request.method == 'POST':
+            
+            form = SetPasswordForm(user, request.POST)
+            if form.is_valid():
+                form.save()
+                messages.info(request, "Пароль успешно изменён.")
+                return redirect('login')
+        else:
+            form = SetPasswordForm(user)
+
+        return render(request, 'pass_reset_confirm.html', {'form': form})
+    else:
+        messages.error(request, "Ссылка для сброса пароля недействительна.")
+        return redirect('forgot_pass')
