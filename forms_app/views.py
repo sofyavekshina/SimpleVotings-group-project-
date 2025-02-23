@@ -91,7 +91,7 @@ def forgot_pass(request):
         """Создание токена и ссылки для сброса пароля"""
         token = default_token_generator.make_token(user)
         uid = urlsafe_base64_encode(force_bytes(user.pk))
-        reset_link = request.build_absolute_uri(reverse("password_reset_confirm", kwargs={"uidb64": uid, "token": token}))
+        reset_link = request.build_absolute_uri(reverse("pass_reset_confirm", kwargs={"uidb64": uid, "token": token}))
 
         """Отправка письма"""
         send_mail(
@@ -103,6 +103,6 @@ def forgot_pass(request):
         )
 
         messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
-        return render(request,"password_reset_done.html")
+        return render(request,"pass_reset_done.html")
 
     return render(request, "forgot_pass.html")
