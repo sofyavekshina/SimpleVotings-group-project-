@@ -47,68 +47,62 @@ class UserFunctions:
 
 def login_page(request):
     """Страница входа в систему"""
-    try:# убрать после дебага
-        if request.method == "POST":
-            username = request.POST.get('username')
-            password = request.POST.get('password')
-            user: DjangoUser | None = UserFunctions.auth(username,password)
-            if user is None:
-                messages.error(request, 'Неправильный логин или пароль')
-                return redirect('/login/')
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user: DjangoUser | None = UserFunctions.auth(username,password)
+        if user is None:
+            messages.error(request, 'Неправильный логин или пароль')
+            return redirect('/login/')
 
-            UserFunctions.login(user,request)
-            return redirect('/')
+        UserFunctions.login(user,request)
+        return redirect('/')
 
-        return render(request, 'login.html')
-    except Exception as e: print(type(e),e) # убрать после дебага
+    return render(request, 'login.html')
 
 def register_page(request):
     """Страница регистрации."""
-    try:# убрать после дебага
-        if request.method == 'POST':
-            email = request.POST.get('email')
-            username = request.POST.get('username')
-            password = request.POST.get('password')
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        username = request.POST.get('username')
+        password = request.POST.get('password')
 
-            if DjangoUser.objects.filter(email=email).exists():
-                messages.info(request, "Уже есть пользователь с такой почтой!")
-                return redirect('/register/')
+        if DjangoUser.objects.filter(email=email).exists():
+            messages.info(request, "Уже есть пользователь с такой почтой!")
+            return redirect('/register/')
 
-            UserFunctions.login(UserFunctions.register(username,email,password),request)
+        UserFunctions.login(UserFunctions.register(username,email,password),request)
 
-            messages.info(request, "Успешно!")
-            return redirect('/')
+        messages.info(request, "Успешно!")
+        return redirect('/')
 
-        return render(request, 'register.html')
-    except Exception as e: print(type(e),e)# убрать после дебага
+    return render(request, 'register.html')
 
 def forgot_pass(request):
     """Обработка запроса на сброс пароля"""
-    try:# убрать после дебага
-        if request.method == "POST":
-            email = request.POST.get("email")
-            try:
-                user = DjangoUser.objects.get(email=email)
-            except DjangoUser.DoesNotExist:
-                messages.error(request, "Такой почты нет в системе")
-                return redirect("forgot_pass")
+    if request.method == "POST":
+        email = request.POST.get("email")
+        try:
+            user = DjangoUser.objects.get(email=email)
+        except DjangoUser.DoesNotExist:
+            messages.error(request, "Такой почты нет в системе")
+            return redirect("forgot_pass")
 
-            """Создание токена и ссылки для сброса пароля"""
-            token = default_token_generator.make_token(user)
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            reset_link = request.build_absolute_uri(reverse("password_reset_confirm", kwargs={"uidb64": uid, "token": token}))
+        """Создание токена и ссылки для сброса пароля"""
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        reset_link = request.build_absolute_uri(reverse("password_reset_confirm", kwargs={"uidb64": uid, "token": token}))
 
-            """Отправка письма"""
-            send_mail(
-                "Восстановление пароля",
-                f"Для сброса пароля перейдите по ссылке: {reset_link}",
-                EMAIL_HOST_USER,
-                [email],
-                fail_silently=False,
-            )
+        """Отправка письма"""
+        send_mail(
+            "Восстановление пароля",
+            f"Для сброса пароля перейдите по ссылке: {reset_link}",
+            EMAIL_HOST_USER,
+            [email],
+            fail_silently=False,
+        )
 
-            messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
-            return render(request,"password_reset_done.html")
+        messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
+        return render(request,"password_reset_done.html")
 
-        return render(request, "forgot_pass.html")
-    except Exception as e: print(type(e),e)# убрать после дебага
+    return render(request, "forgot_pass.html")
