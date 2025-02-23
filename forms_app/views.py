@@ -34,7 +34,6 @@ def create_context(code):
     for form in forms:
         keys = []
         for key in form.options:
-            print(key)
             keys.append(key)
         context['forms'].append({
             'text' : form.text,
