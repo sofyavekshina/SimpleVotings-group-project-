@@ -10,26 +10,26 @@ from django.urls import reverse
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from forms_site.settings import EMAIL_HOST_USER
-class User:
+from django.contrib.auth import authenticate
+class UserFunctions:
     """класс - группировка функций. все методы статичны, а значит их можно легко выкинуть из класса."""
     @staticmethod
     def auth(log_in: str,password: str) -> DjangoUser | None:
         """Авторизация пользователя.
         В поле log_in может быть как имя, так и почта.
         Не сохраняет пользователя в системе (при перезагрузке браузера)"""
-        try:
-            user = DjangoUser.objects.get(email=log_in,password=password)
-        except DjangoUser.DoesNotExist:
-            try:
-                user = DjangoUser.objects.get(username=log_in,password=password)
-            except DjangoUser.DoesNotExist:
-                return None
+        user = authenticate(username=log_in, password=password)
+        if user is None:
+            user = authenticate(email=log_in, password=password)
         return user
     @staticmethod
     def register(name:str,email:str,password:str,is_admin:bool=False) -> DjangoUser:
         """Регистрация пользователя и сохранение в БД"""
-        a = DjangoUser.objects.create_user(username=name, email=email,
-                                        password=password, is_superuser=is_admin)
+        if not is_admin: a = DjangoUser.objects.create_user(username=name, email=email,
+                                        password=password)
+        else:
+            a = DjangoUser.objects.create_superuser(username=name, email=email,
+                                        password=password)
         a.save()
         return a
     @staticmethod
@@ -42,21 +42,21 @@ class User:
     @staticmethod
     def login(user: DjangoUser,req: HttpRequest) -> None:
         """Сохранить пользователя в системе."""
-        login(user,req)
+        login(req,user)
 
 
 def login_page(request):
     """Страница входа в систему"""
     try:# убрать после дебага
         if request.method == "POST":
-            username = request.POST.get('login')
+            username = request.POST.get('username')
             password = request.POST.get('password')
-            user: DjangoUser | None = User.auth(username,password)
+            user: DjangoUser | None = UserFunctions.auth(username,password)
             if user is None:
                 messages.error(request, 'Неправильный логин или пароль')
                 return redirect('/login/')
 
-            user.login(request)
+            UserFunctions.login(user,request)
             return redirect('/')
 
         return render(request, 'login.html')
@@ -74,7 +74,7 @@ def register_page(request):
                 messages.info(request, "Уже есть пользователь с такой почтой!")
                 return redirect('/register/')
 
-            User.register(username,email,password).login(request)
+            UserFunctions.login(UserFunctions.register(username,email,password),request)
 
             messages.info(request, "Успешно!")
             return redirect('/')
@@ -108,7 +108,7 @@ def forgot_pass(request):
             )
 
             messages.info(request, "Ссылка для сброса пароля отправлена на вашу почту")
-            return redirect("password_reset_done")
+            return render(request,"password_reset_done.html")
 
         return render(request, "forgot_pass.html")
     except Exception as e: print(type(e),e)# убрать после дебага
