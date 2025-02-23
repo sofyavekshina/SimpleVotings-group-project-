@@ -1,29 +1,36 @@
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import update_session_auth_hash
-from django.shortcuts import render, redirect
-from .forms import ProfileForm, CustomPasswordChangeForm
+from django.contrib.auth.models import User as DjangoUser
+from django.http import HttpResponse
+import uuid
+from .models import FormModel, QuestionModel, AnswersModel, AnswersOnFormModel
 
 @login_required
 def profile_view(request):
-    """Страница профиля с редактированием логина, почты и сменой пароля"""
-    
-    user = request.user
+    return render(request, "profile.html")
 
-    if request.method == "POST":
-        profile_form = ProfileForm(request.POST, instance=user)
-        password_form = CustomPasswordChangeForm(user, request.POST)
+# Модели перенесены во views.py
+class FormModelView:
+    """Модель формы"""
+    author = DjangoUser
+    name = str
+    description = str
+    code = uuid.uuid4()
 
-        if "save_profile" in request.POST and profile_form.is_valid():
-            profile_form.save()
-            return redirect("profile")
+class QuestionModelView:
+    """Модель вопроса"""
+    form = FormModel
+    text = str
+    question_type = str
+    is_mandatory = bool
+    options = dict
 
-        if "change_password" in request.POST and password_form.is_valid():
-            user = password_form.save()
-            update_session_auth_hash(request, user)  # Чтобы не разлогинило после смены пароля
-            return redirect("profile")
+class AnswersModelView:
+    """Модель ответа"""
+    question = QuestionModel
+    options = dict
 
-    else:
-        profile_form = ProfileForm(instance=user)
-        password_form = CustomPasswordChangeForm(user)
-
-    return render(request, "profile.html", {"profile_form": profile_form, "password_form": password_form})
+class AnswersOnFormModelView:
+    """Модель ответа на форму"""
+    form = FormModel
+    answer_time = str
