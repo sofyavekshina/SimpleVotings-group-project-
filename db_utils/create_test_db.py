@@ -38,9 +38,15 @@ def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
         {"variant1": 10, "variant2": 20, "variant3": 30}
     ]
     questions: tuple[QuestionModel] = (
-        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options=json.dumps(options_list[0])),
-        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options=json.dumps(options_list[1])),
+        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="text", is_mandatory=True, options={}),
+        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="checkbox", is_mandatory=False, options={"variant1": "10", "variant2": "20", "variant3": "30"}),
+        QuestionModel(form=forms[1], text="Lorem ipsum odor amet, consectetuer adipiscing elit", question_type="radio", is_mandatory=True, options={"variant1": "a", "variant2": "b", "variant3": "c"}),
+        QuestionModel(form=forms[1], text="In molestie dictum enim aenean Placerat Platea.", question_type="radio", is_mandatory=False, options={"variant1": "x", "variant2": "y", "variant3": "z"}),
+        QuestionModel(form=forms[1], text="Elementum molestie habitasse dignissim; orci ligula vitae sit", question_type="text", is_mandatory=True, options={}),
+        QuestionModel(form=forms[1], text="Massa integer mollis aenean maecenas ex habitasse quam vestibulum consectetur.", question_type="checkbox", is_mandatory=True, options={"variant1": "kek", "variant2": "lol"}),
+        QuestionModel(form=forms[1], text="Aultricies turpis scelerisque ut nullam laoreet torquent", question_type="radio", is_mandatory=True, options={"variant1": "Yes", "variant2": "No", "variant3": "Maybe", "variant4": "IDK"}),
     )
+
     for question in questions:
         question.save(using="test")
     return questions
@@ -64,10 +70,10 @@ def create_answers(answers_on_form: tuple[AnswersOnFormModel], questions: tuple[
         {"labore": False, "exercitation": True, "enim": True}
     ]
     answers: tuple[AnswersModel] = (
-        AnswersModel(answer_on_form=answers_on_form[0], question=questions[0], options=json.dumps(options_list[0])),
-        AnswersModel(answer_on_form=answers_on_form[1], question=questions[0], options=json.dumps(options_list[1])),
-        AnswersModel(answer_on_form=answers_on_form[2], question=questions[1], options=json.dumps(options_list[2])),
-        AnswersModel(answer_on_form=answers_on_form[3], question=questions[1], options=json.dumps(options_list[3])),
+        AnswersModel(answer_on_form=answers_on_form[0], question=questions[0], options=options_list[0]),
+        AnswersModel(answer_on_form=answers_on_form[1], question=questions[0], options=options_list[1]),
+        AnswersModel(answer_on_form=answers_on_form[2], question=questions[1], options=options_list[2]),
+        AnswersModel(answer_on_form=answers_on_form[3], question=questions[1], options=options_list[3]),
     )
     for answer in answers:
         answer.save(using="test")
