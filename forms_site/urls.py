@@ -16,7 +16,7 @@ Including another URLconf
 """
 #from django.contrib import admin
 from django.urls import path
-from forms_app.views import login_page,register_page,forgot_pass
+from forms_app.views import login_page,register_page,forgot_pass, pass_reset_confirm
 from django.contrib.auth import views as auth_views
 from django.contrib import admin
 from django.urls import path
@@ -26,9 +26,6 @@ urlpatterns = [
     path('login/', login_page, name='login_page'),
     path('register/', register_page, name='register'),
     path('forgot_pass/',forgot_pass, name="forgot_pass"),
-    path("reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(), name="pass_reset_confirm"),
-    path('reset/done/', auth_views.PasswordResetCompleteView.as_view(), name='pass_reset_complete'),
-    path('password_reset/', auth_views.PasswordResetView.as_view(), name='pass_reset'),
-    path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(), name='pass_reset_done'),
+    path("reset/<uidb64>/<token>/", pass_reset_confirm, name="pass_reset_confirm"),
 ]
 

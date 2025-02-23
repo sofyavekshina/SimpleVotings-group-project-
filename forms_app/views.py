@@ -124,7 +124,7 @@ def pass_reset_confirm(request, uidb64, token):
             if form.is_valid():
                 form.save()
                 messages.info(request, "Пароль успешно изменён.")
-                return redirect('login')
+                return redirect('/login')
         else:
             form = SetPasswordForm(user)
 
