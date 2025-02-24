@@ -257,11 +257,15 @@ def substitute_parameters(condition: list[str | bool | int | list], context: dic
         "|",
     ]
     
+    for i in range(len(condition)):
+        if type(condition[i]) is list:
+            condition[i] = substitute_parameters(condition[i], context)
+    
     i = 0
     while i < len(condition):
         if type(condition[i]) is str and operators.count(condition[i]) == 0:
             keys = condition[i].split(".")
-            value = context
+            value = copy.deepcopy(context)
             for key in keys:
                 try: key = int(key) - 1
                 except ValueError: pass
@@ -275,7 +279,7 @@ def substitute_parameters(condition: list[str | bool | int | list], context: dic
                 raise ValueError("Некорректный параметр")
             condition[i] = value
         i += 1
-    
+    print(condition)
     return condition
 
 def get_separate_context(code: uuid.UUID, condition: list[str | bool | int | list]) -> list:
