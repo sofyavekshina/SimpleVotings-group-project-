@@ -14,45 +14,55 @@ from forms_site.settings import EMAIL_HOST_USER
 from .models import FormModel, QuestionModel, AnswersModel, AnswersOnFormModel
 import uuid
 import json
+from django.contrib.auth.models import User
 from datetime import datetime
 from django.contrib.auth.forms import UserChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.db.models import Q
 
 @login_required
 def profile_view(request):
     user = request.user
+    changes = []  # Список изменений
 
-    # Обработка POST-запроса для изменения имени или почты
-    if request.method == 'POST':
-        new_username = request.POST.get('username')
+    if request.method == "POST":
+        new_username = request.POST.get("username", "").strip()
+        new_email = request.POST.get("email", "").strip()
+        new_password = request.POST.get("new_password", "").strip()
+
+        # Проверка на уникальность имени пользователя
         if new_username and new_username != user.username:
+            if User.objects.filter(username=new_username).exists():  # Используем модель User
+                messages.error(request, "Это имя пользователя уже занято. Пожалуйста, выберите другое.")
+                return redirect("profile")  # Перезагружаем страницу при ошибке
+
+            changes.append(f"Имя пользователя: {user.username} → {new_username}")
             user.username = new_username
-            user.save()
-            messages.success(request, 'Ваше имя успешно обновлено!')
-        else:
-            messages.error(request, 'Имя не изменилось или уже такое же.')
 
-        new_email = request.POST.get('email')
+        # Проверка на уникальность email (если изменён)
         if new_email and new_email != user.email:
+            if User.objects.filter(email=new_email).exists():  # Используем модель User
+                messages.error(request, "Этот email уже используется другим аккаунтом.")
+                return redirect("profile")
+
+            changes.append(f"Email: {user.email} → {new_email}")
             user.email = new_email
+
+        if new_password:
+            user.set_password(new_password)
+            update_session_auth_hash(request, user)  # Обновляем сессию, чтобы не разлогинило
+            changes.append("Пароль был изменён")
+
+        if changes:
             user.save()
-            messages.success(request, 'Ваша почта успешно обновлена!')
+            messages.success(request, "Изменения сохранены:<br>" + "<br>".join(changes))
         else:
-            messages.error(request, 'Почта не изменена или уже такая же.')
+            messages.info(request, "Вы не внесли изменений.")
 
+        return redirect("profile")  # Перезагружаем страницу с обновленными данными
 
-        # Обновляем объект пользователя с новыми значениями
-        user.refresh_from_db()  # Это обновляет объект из базы данных
+    return render(request, "profile.html", {"user": user})
 
-        # Для отладки, чтобы проверить, что запрос проходит корректно
-        print(f"Updated Username: {user.username}, Updated Email: {user.email}")
-
-        return redirect('profile')  # Перенаправляем на страницу профиля после сохранения изменений
-
-    # Возвращаем шаблон с данными пользователя
-    return render(request, 'profile.html', {'user': user})
-
-    
 
 class FormModelView:
     """Модель формы"""
