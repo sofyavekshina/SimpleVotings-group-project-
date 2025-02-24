@@ -27,10 +27,12 @@ urlpatterns = [
     path('success', success),
     path('admin/', admin.site.urls),
     path('login/', login_page, name='login_page'),
+    path('accounts/login/', login_page, name='login_page'),
+    path('logout/', login_page, name='login_page'),
     path('register/', register_page, name='register'),
     path('forgot_pass/', forgot_pass, name="forgot_pass"),
     path("reset/<uidb64>/<token>/", pass_reset_confirm, name="pass_reset_confirm"),
     path('profile/', profile_view, name="profile"),
-    path('login/', auth_views.LoginView.as_view(), name='login'),
+    
 ]
 
