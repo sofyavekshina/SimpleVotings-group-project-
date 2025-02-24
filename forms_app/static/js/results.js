@@ -1,4 +1,4 @@
-function load_section(section) {
+function load_section(address) {
     let request = new XMLHttpRequest()
     request.onload = function() {
         let old_scripts = document.head.querySelectorAll(".section-script")
@@ -17,14 +17,14 @@ function load_section(section) {
             script.remove()
         }
     }
-    request.open("GET", `sections/${section}`, true)
+    request.open("GET", address, true)
     request.send()
 }
 
 let buttons = document.querySelectorAll(".form-main-navigation-button")
 for (let button of buttons) {
-    button.addEventListener("click", function () { load_section(button.value) } )
+    button.addEventListener("click", function () { load_section(`sections/${button.value}`) } )
 }
 
 if (document.querySelector(".form-main-content").children.length == 0)
-    load_section("general")
+    load_section("sections/general")

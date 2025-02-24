@@ -1,7 +1,12 @@
+{% load static %}
+<link rel="stylesheet" href="{% static "css/results_separate.css" %}">
+<script src="{% static "js/results_separate.js" %}"></script>
+
 <div class="form-main-content-type form-main-content-separate">
     <div class="form-main-content-separate-search">
         <input class="form-main-content-separate-search-input" type="text">
-        <button class="from-main-content-separate-search-button" type="button">Найти</button>
+        <button class="form-main-content-separate-search-button" type="button">Найти</button>
+        <p class="form-main-content-separate-search-message">{{ message }}</p>
     </div>
     <div class="form-main-content-separate-answers">
         {% for answer in separate %}

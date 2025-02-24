@@ -14,7 +14,7 @@
     border-radius: 2px;
 }
 .option-voted-True {
-    background-color: green;
+    background-color: lime;
 }
 .option-voted-False {
     background-color: red;
