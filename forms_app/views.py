@@ -29,6 +29,12 @@ def profile_view(request):
         new_username = request.POST.get("username", "").strip()
         new_email = request.POST.get("email", "").strip()
         new_password = request.POST.get("new_password", "").strip()
+        confirm_password = request.POST.get("confirm_password", "").strip()
+
+        # Проверка пароля для безопасности
+        if new_password and new_password != confirm_password:
+            messages.error(request, "Пароли не совпадают. Пожалуйста, повторите попытку.")
+            return redirect("profile")
 
         # Проверка на уникальность имени пользователя
         if new_username and new_username != user.username:
