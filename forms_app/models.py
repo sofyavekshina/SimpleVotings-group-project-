@@ -279,7 +279,7 @@ def substitute_parameters(condition: list[str | bool | int | list], context: dic
                 raise ValueError("Некорректный параметр")
             condition[i] = value
         i += 1
-    print(condition)
+
     return condition
 
 def get_separate_context(code: uuid.UUID, condition: list[str | bool | int | list]) -> list:
