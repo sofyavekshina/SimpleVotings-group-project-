@@ -1,27 +1,44 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
-    <title>Профиль</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль</title>
 </head>
-<body>
-    <h1>Профиль пользователя</h1>
-    
-    <h2>Редактирование профиля</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ profile_form.as_p }}
-        <button type="submit" name="save_profile">Сохранить изменения</button>
-    </form>
 
-    <h2>Изменение пароля</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ password_form.as_p }}
-        <button type="submit" name="change_password">Изменить пароль</button>
-    </form>
-    
-    <a href="{% url 'logout' %}">Выйти</a>
+<body>
+    <h2>Мой профиль</h2>
+
+    <!-- Сообщения об успехе -->
+    {% if messages %}
+    <div class="alert alert-primary" role="alert">
+        <h4>Изменения: </h4>
+        <ul>{% for message in messages %}</ul>
+        <li>{{ message }}</li> <br>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Информация о пользователе -->
+    <div class="profile-info">
+        <p><strong>Имя:</strong> {{ user.username }}</p>
+        <form method="POST" action="">
+            {% csrf_token %}
+            <label for="username">Изменить имя:</label>
+            <input type="text" name="username" id="username" value="{{ user.username }}">
+            <button type="submit" name="action" value="change_username">Сохранить имя</button>
+        </form>
+        <p><strong>Электронная почта:</strong> {{ user.email }}</p>
+        <form method="POST" action="">
+            {% csrf_token %}
+            <label for="email">Изменить почту:</label>
+            <input type="email" name="email" id="email" value="{{ user.email }}">
+            <button type="submit" name="action" value="change_email">Сохранить почту</button>
+        </form>
+
+        <a href="/">На главную</a>
+        <a href="/logout">Выйти из аккаунта</a>
 </body>
+
 </html>
