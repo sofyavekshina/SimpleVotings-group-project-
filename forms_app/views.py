@@ -15,13 +15,44 @@ from .models import FormModel, QuestionModel, AnswersModel, AnswersOnFormModel
 import uuid
 import json
 from datetime import datetime
+from django.contrib.auth.forms import UserChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 @login_required
 def profile_view(request):
-    # Проверка, есть ли профиль пользователя
-    if not hasattr(request.user, 'profile'):  # Например, если у пользователя нет профиля
-        return redirect('register')  # Переадресация на страницу регистрации
-    return render(request, "profile.html", {'user': request.user})
+    user = request.user
+
+    # Обработка POST-запроса для изменения имени или почты
+    if request.method == 'POST':
+        new_username = request.POST.get('username')
+        if new_username and new_username != user.username:
+            user.username = new_username
+            user.save()
+            messages.success(request, 'Ваше имя успешно обновлено!')
+        else:
+            messages.error(request, 'Имя не изменилось или уже такое же.')
+
+        new_email = request.POST.get('email')
+        if new_email and new_email != user.email:
+            user.email = new_email
+            user.save()
+            messages.success(request, 'Ваша почта успешно обновлена!')
+        else:
+            messages.error(request, 'Почта не изменена или уже такая же.')
+
+
+        # Обновляем объект пользователя с новыми значениями
+        user.refresh_from_db()  # Это обновляет объект из базы данных
+
+        # Для отладки, чтобы проверить, что запрос проходит корректно
+        print(f"Updated Username: {user.username}, Updated Email: {user.email}")
+
+        return redirect('profile')  # Перенаправляем на страницу профиля после сохранения изменений
+
+    # Возвращаем шаблон с данными пользователя
+    return render(request, 'profile.html', {'user': user})
+
+    
 
 class FormModelView:
     """Модель формы"""
@@ -142,12 +173,14 @@ def login_page(request):
     if request.method == "POST":
         username = request.POST.get('username')
         password = request.POST.get('password')
-        user = authenticate(username=username, password=password)
+        user: DjangoUser | None = UserFunctions.auth(username,password)
         if user is None:
             messages.error(request, 'Неправильный логин или пароль')
             return redirect('/login/')
-        login(request, user)
+
+        UserFunctions.login(user,request)
         return redirect('/')
+
     return render(request, 'login.html')
 
 def register_page(request):
