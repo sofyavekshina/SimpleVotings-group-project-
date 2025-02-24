@@ -13,7 +13,7 @@
     {% if messages %}
     <div>
         {% for message in messages %}
-            <p>{{ message|safe }}</p> <!-- Используем safe, чтобы сообщения с <br> отображались корректно -->
+        <p>{{ message|safe }}</p> <!-- Используем safe, чтобы сообщения с <br> отображались корректно -->
         {% endfor %}
     </div>
     {% endif %}
@@ -29,9 +29,14 @@
         <label><strong>Пароль</strong>: ****** </label>
         <label> | Новый пароль (если хотите изменить):</label>
         <input type="password" name="new_password"><br>
-
+        <div>
+            <label for="confirm_password">Подтвердите пароль:</label>
+            <input type="password" id="confirm_password" name="confirm_password">
+        </div>
         <button type="submit">Сохранить изменения</button>
     </form>
+    <br>
+    <a href="/">На главный экран</a>
 
 </body>
 
