@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}
+Если надо, подправлю названия css-классов
+{% endcomment %}
+
+{% block title %}Результаты голосования{% endblock title %}
+
+{% block head %}
+{% comment %} Временный css {% endcomment %}
+<link rel="stylesheet" href="{% static "css/results_tmp.css" %}">
+<script src="{% static "js/results.js" %}" defer></script>
+{% endblock head %}
+
+{% block main %}
+<div class="form">
+    <div class="form-header">
+        <div class="form-header-main">
+            <h1 class="form-header-main-name">{{ form.name }}</h1>
+            <h2 class="form-header-main-author">{{ form.author }}</h6>
+        </div>
+        <div class="form-header-description">
+            <p class="form-header-description-text">{{ form.description }}</p>
+        </div>
+    </div>
+    <div class="form-main">
+        <div class="form-main-navigation">
+            <button class="form-main-navigation-button" type="button" value="general">Результаты</button>
+            <button class="form-main-navigation-button form-main-navigation-button-graphics" type="button" value="graphics">Графики</button>
+            <button class="form-main-navigation-button form-main-navigation-button-separate" type="button" value="separate">Отдельные ответы</button>
+        </div>
+        <div class="form-main-content">
+        {% comment %} Сюда будут загружаться секции результатов с помощью js {% endcomment %}
+        </div>
+    </div>
+</div>
+{% endblock main %}

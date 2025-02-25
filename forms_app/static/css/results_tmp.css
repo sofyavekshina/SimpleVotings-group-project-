@@ -1,0 +1,21 @@
+.form-main-content-separate-answers-answer-question-options-list-item {
+    display: flex;
+    align-items: center;
+}
+.form-main-content-separate-answers-answer-question-options-list-item-voted {
+    width: 10px;
+    height: 10px;
+    margin-right: 10px
+}
+.question-type-radio {
+    border-radius: 10px;
+}
+.question-type-checkbox {
+    border-radius: 2px;
+}
+.option-voted-True {
+    background-color: lime;
+}
+.option-voted-False {
+    background-color: red;
+}
