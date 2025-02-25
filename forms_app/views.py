@@ -1,10 +1,11 @@
 import datetime
 import uuid
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.contrib.auth.models import User
 from forms_app.models import *
 import json
+from django.core.exceptions import ValidationError
 
 def results_general_section(request: HttpRequest, code: str) -> HttpResponse:
     context = {}
@@ -14,8 +15,14 @@ def results_general_section(request: HttpRequest, code: str) -> HttpResponse:
 def results_graphics_section(request: HttpRequest, code: str) -> HttpResponse:
     context: dict = {}
     context["diagrams"] = []
-    form: FormModel = FormModel.objects.filter(code = code)[0]
-    questions: QuestionModel = QuestionModel.objects.filter(form = form)
+    try:
+        form: FormModel = FormModel.objects.using("test").filter(code = code)
+    except ValidationError:
+        raise Http404
+    if len(form) == 0:
+        raise Http404
+    form = form[0]
+    questions: QuestionModel = QuestionModel.objects.using("test").filter(form = form)
     pixels_on_one_symbol: int = 42
     min_bar_element_height: int = 20
     min_width_for_diagram: int = 900
