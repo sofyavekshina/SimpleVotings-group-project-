@@ -2,6 +2,7 @@ import os
 import django
 import openpyxl 
 from django.http import HttpResponse
+from django.utils.http import urlencode
 import json # на всякий сучай
 
 #=======================================================
@@ -17,7 +18,7 @@ def get_voting_results(form_id):
     """
     Вернет все данные формы, и результаты словарем
     """
-    form = FormModel.objects.get(pk=form_id)
+    form = FormModel.objects.get(code=form_id)
     vote_results = {}
     questions = QuestionModel.objects.filter(form=form)
 
@@ -52,7 +53,7 @@ def export_to_excel(request, form_id):
         ws.append([author_name, form_name, option, count])
 
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")#Не уверен
-    response["Content-Disposition"] = f'attachment; filename="{form_name}.xlsx"'#Не уверен
+    response["Content-Disposition"] = 'attachment; ' + urlencode({"filename": f"{form_name}.xlsx"})#Не уверен
     wb.save(response)#Не уверен
 
     return response
