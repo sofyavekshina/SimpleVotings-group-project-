@@ -35,11 +35,19 @@ def create_forms(users: tuple[DjangoUser]) -> tuple[FormModel]:
 def create_questions(forms: tuple[FormModel]) -> tuple[QuestionModel]:
     options_list: list[dict[str, int]] = [
         {"lorem1": 1, "lorem2": 2, "lorem3": 3},
+        {"alpha": 4, "beta": 9, "gamma": 11, "tetta": 2, "mi": 19, "ni": 39, "lambda": 28, "sigma": 19, "ro": 12, "tau": 14, "vi": 3, "hi": 0, "psi": 1, "ksi": 2, "kappa": 0, "yota": 7},
+        {"epsilon": 20, "kepler": 98, "webb": 981},
+        {"a1": 1, "a2": 0, "a3": 1, "a4": 10, "a5": 8, "a6": 0},
+        {"b1": 9, "b2": 0, "b3": 0, "b4": 1},
         {"variant1": 10, "variant2": 20, "variant3": 30}
     ]
     questions: tuple[QuestionModel] = (
-        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="any", is_mandatory=True, options=json.dumps(options_list[0])),
-        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="any", is_mandatory=False, options=json.dumps(options_list[1])),
+        QuestionModel(form=forms[0], text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod", question_type="text", is_mandatory=True, options=json.dumps(options_list[0])),
+        QuestionModel(form=forms[0], text="Montes inceptos penatibus ornare quis ridiculus egestas maximus", question_type="checkbox", is_mandatory=False, options=json.dumps(options_list[1])),
+        QuestionModel(form=forms[0], text="Curabitur cursus litora ligula, cras maximus donec non vel amet", question_type="radio", is_mandatory=False, options=json.dumps(options_list[2])),
+        QuestionModel(form=forms[0], text="Aliquet cubilia sit, viverra per odio quis amet augue at", question_type="text", is_mandatory=True, options=json.dumps(options_list[3])),
+        QuestionModel(form=forms[0], text="Hendrerit tincidunt sociosqu ex phasellus neque. Feugiat scelerisque blandit sapien;", question_type="checkbox", is_mandatory=True, options=json.dumps(options_list[4])),
+        QuestionModel(form=forms[1], text="quisque adipiscing id. Neque duis facilisis maecenas mattis tempor odio", question_type="checkbox", is_mandatory=False, options=json.dumps(options_list[1])),
     )
     for question in questions:
         question.save(using="test")

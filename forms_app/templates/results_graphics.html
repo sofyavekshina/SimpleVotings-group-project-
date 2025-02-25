@@ -1,3 +1,12 @@
+{% load static %}
+<link rel="stylesheet" href="{% static "css/results_graphics.css" %}">
 <div class="form-main-content-type form-main-content-graphics">
-{% comment %} Здесь будет секция результатов в графиках {% endcomment %}
+    {% for diagram in diagrams %}
+        {% if diagram.diagram_type == "bar" %}
+            {% include "diagrams/diagram_bar.html" %}
+        {% elif diagram.diagram_type == "circle" %}
+            {% include "diagrams/diagram_circle.html" %}
+        {% endif %}
+        <div id="{{ diagram.div_id }}" style="width: {{ diagram.diagram_width }}px; height: {{ diagram.diagram_height }}px; text-align: left;"></div>
+    {% endfor %}
 </div>

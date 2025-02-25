@@ -1,23 +1,3 @@
-<!--
-Подавать данные для диаграммы нужно в следующем формате:
-    1. По ключу div_id в контексте должен быть id дива, в котором будет отображаться диаграмма
-    2. По ключу data в контексте должен располагаться список словарей, где ключ option - название варианта ответа, а ключ value - количество голосов, которое он набрал
-Пример view-функции для отображения диаграммы:
-    def test(request: HttpRequest) -> HttpResponse:
-        context: dict[str, list[dict[str, str | int]]] = {}
-        context["data"] = []
-        questions = QuestionModel.objects.using("test").all()    брал значения из тестовой бд
-        for key in questions[1].options.keys():
-            d: tuple[str, str | int] = ({"option": key, "value": questions[1].options[key]})
-            context["data"].append(d)
-        context["div_id"] = "chart_div"
-        return render(request, "diagram.html", context=context)
-
--->
-<!--
-Пример div'а для отображения диаграммы:
-<div id="chart_div" style="width: 900px; height: 500px;"></div>
--->
 <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <script type="text/javascript">
 
@@ -28,7 +8,7 @@
     function drawChart() {
         var data = google.visualization.arrayToDataTable([
             ['Вариант ответа', 'Количество голосов'],
-            {% for item in data %}
+            {% for item in diagram.data %}
             ['{{ item.option }}', {{ item.value }}],
             {% endfor %}
         ]);

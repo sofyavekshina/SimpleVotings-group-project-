@@ -7,13 +7,13 @@
 
 {% block diagram_options %}
     var options = {
-        title: 'Результаты голосования',
+        title: 'Результаты голосования по вопросу: "{{ diagram.question_text }}"',
         pieHole: 0.4,
         sliceVisibilityThreshold: 0,
     };
 {% endblock diagram_options %}
 
 {% block diagram_draw %}
-    var chart = new google.visualization.PieChart(document.getElementById("{{ div_id }}"));
+    var chart = new google.visualization.PieChart(document.getElementById("{{ diagram.div_id }}"));
     chart.draw(data, options);
 {% endblock diagram_draw %}

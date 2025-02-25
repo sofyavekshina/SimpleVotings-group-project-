@@ -4,6 +4,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.contrib.auth.models import User
 from forms_app.models import *
+import json
 
 def results_general_section(request: HttpRequest, code: str) -> HttpResponse:
     context = {}
@@ -11,7 +12,45 @@ def results_general_section(request: HttpRequest, code: str) -> HttpResponse:
     return render(request, "results_general.html", context)
 
 def results_graphics_section(request: HttpRequest, code: str) -> HttpResponse:
-    """view-функция для секции с графиками"""
+    context: dict = {}
+    context["diagrams"] = []
+    form: FormModel = FormModel.objects.filter(code = code)[0]
+    questions: QuestionModel = QuestionModel.objects.filter(form = form)
+    pixels_on_one_symbol: int = 42
+    min_bar_element_height: int = 20
+    min_width_for_diagram: int = 900
+    min_height_for_diagram: int = 500
+    for index, question in enumerate(questions):
+        context_for_question: dict = {}
+        context_for_question["div_id"] = "diagram_{}".format(index)
+        context_for_question["question_text"] = question.text
+        context_for_question["data"] = []
+        options: dict = json.loads(question.options)
+        if question.question_type == "radio" or question.question_type == "text":
+            context_for_question["diagram_type"] = "circle"
+            context_for_question["diagram_height"] = max(len(list(options.keys())) * 34, min_height_for_diagram)
+            context_for_question["diagram_width"] = min_width_for_diagram
+        elif question.question_type == "checkbox":
+            context_for_question["diagram_type"] = "bar"
+            number_of_symbols: int = 0
+            min_value: int = options[list(options.keys())[0]]
+            max_value: int = options[list(options.keys())[0]]
+            for key in options.keys():
+                number_of_symbols += len(key)
+                if options[key] < min_value:
+                    min_value = options[key]
+                if options[key] > max_value:
+                    max_value = options[key]
+            context_for_question["diagram_width"] = max(number_of_symbols * pixels_on_one_symbol, min_width_for_diagram)
+            context_for_question["diagram_height"] = max((max_value - min_value) * min_bar_element_height + 50, min_height_for_diagram)
+        for key in options.keys():
+            context_for_question_variant: dict[str, str | int] = {}
+            context_for_question_variant["option"] = key
+            context_for_question_variant["value"] = options[key]
+            context_for_question["data"].append(context_for_question_variant)
+
+        context["diagrams"].append(context_for_question)
+    return render(request, "results_graphics.html", context)
 
 def results_separate_section(request: HttpRequest, code: str) -> HttpResponse:
     context = {}

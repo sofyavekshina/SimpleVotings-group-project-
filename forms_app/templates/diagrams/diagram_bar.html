@@ -7,8 +7,8 @@
 
 {% block diagram_options %}
     var options = {
-        title: 'Результаты голосования',
-        chartArea: {width: '50%'},
+        title: 'Результаты голосования по вопросу: "{{ diagram.question_text }}"',
+        chartArea: {left: 100, width: '50%'},
         vAxis: {
             title: 'Количество голосов',
             minValue: 0
@@ -21,6 +21,6 @@
 {% endblock diagram_options %}
 
 {% block diagram_draw %}
-    var chart = new google.visualization.ColumnChart(document.getElementById("{{ div_id }}"));
+    var chart = new google.visualization.ColumnChart(document.getElementById("{{ diagram.div_id }}"));
     chart.draw(data, options);
 {% endblock diagram_draw %}
