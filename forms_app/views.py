@@ -13,13 +13,13 @@ def results_graphics_section(request: HttpRequest, code: str) -> HttpResponse:
     context: dict = {}
     context["diagrams"] = []
     try:
-        form: FormModel = FormModel.objects.using("test").filter(code = code)
+        form: FormModel = FormModel.objects.filter(code = code)
     except ValidationError:
         raise Http404
     if len(form) == 0:
         raise Http404
     form = form[0]
-    questions: QuestionModel = QuestionModel.objects.using("test").filter(form = form)
+    questions: QuestionModel = QuestionModel.objects.filter(form = form)
     pixels_on_one_symbol: int = 42
     min_bar_element_height: int = 20
     min_width_for_diagram: int = 900
