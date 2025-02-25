@@ -1,8 +1,5 @@
-import datetime
-import uuid
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
-from django.contrib.auth.models import User
 from forms_app.models import *
 import json
 from django.core.exceptions import ValidationError
