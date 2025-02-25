@@ -69,32 +69,6 @@ def profile_view(request):
 
     return render(request, "profile.html", {"user": user})
 
-
-class FormModelView:
-    """Модель формы"""
-    author = DjangoUser
-    name = str
-    description = str
-    code = uuid.uuid4()
-
-class QuestionModelView:
-    """Модель вопроса"""
-    form = FormModel
-    text = str
-    question_type = str
-    is_mandatory = bool
-    options = dict
-
-class AnswersModelView:
-    """Модель ответа"""
-    question = QuestionModel
-    options = dict
-
-class AnswersOnFormModelView:
-    """Модель ответа на форму"""
-    form = FormModel
-    answer_time = str
-
 class UserFunctions:
     """Класс - группировка функций. Все методы статичны."""
     @staticmethod
