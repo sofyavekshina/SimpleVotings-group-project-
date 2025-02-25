@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль</title>
+</head>
+
+<body>
+
+    <h1>Личный кабинет</h1>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <p>{{ message|safe }}</p> <!-- Используем safe, чтобы сообщения с <br> отображались корректно -->
+        {% endfor %}
+    </div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+
+        <label><strong>Имя пользователя</strong>: {{ user.username }} | Изменить имя пользователя: </label>
+        <input type="text" name="username" value="{{ user.username }}" required><br>
+
+        <label><strong>Email</strong>: {{ user.email }} | Изменить email: </label>
+        <input type="email" name="email" value="{{ user.email }}" required><br>
+
+        <label><strong>Пароль</strong>: ****** </label>
+        <label> | Новый пароль (если хотите изменить):</label>
+        <input type="password" name="new_password"><br>
+        <div>
+            <label for="confirm_password">Подтвердите пароль:</label>
+            <input type="password" id="confirm_password" name="confirm_password">
+        </div>
+        <button type="submit">Сохранить изменения</button>
+    </form>
+    <br>
+    <a href="/">На главный экран</a>
+    <a href="/login">Выйти из аккаунта</a>
+
+</body>
+
+</html>
