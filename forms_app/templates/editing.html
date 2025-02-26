@@ -17,9 +17,12 @@
       <div><label><input type="text"></label></div>-->
     </div>
 
-    <button id="add-button-text"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> текстовый вопрос</button>
-    <button id="add-button-radio"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> выбор одного варианта</button>
-    <button id="add-button-checkbox"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> выбор нескольких вариантов</button>
+    <div>
+      <button id="add-button-text" class="add_button"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> текстовый вопрос</button>
+      <button id="add-button-radio" class="add_button"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> выбор одного варианта</button>
+      <button id="add-button-checkbox" class="add_button"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg> выбор нескольких вариантов</button>
+    </div>
+
     <button id="send-button">Создать</button>
 
   </main>
@@ -30,11 +33,14 @@
       
       <div class="is_mandatory_checkbox">
         <input type="checkbox" id="is_mandatory">
-        <label for="is_mandatory">Обязательный вопрос</label>
+        <label for="is_mandatory", class="name">Обязательный вопрос</label>
       </div>
 
-      <label><input type="text" class="title"></label>
-      <input type="text" disabled>
+      <label class="question_title">Вопрос: <input type="text" class="title"></label>
+      
+      <div class="options_form">
+        <input type="text" class="block" disabled>
+      </div>
 
     </div>
   </template>
@@ -48,12 +54,14 @@
         <label for="is_mandatory">Обязательный вопрос</label>
       </div>
 
-      <label>Вопрос: <input type="text" class="title"></label>
+      <label class="question_title">Вопрос: <input type="text" class="title"></label>
 
-      <div id="radio-form">
-        <div class="radio_input_div">
-          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M.5 7.5a7 7 0 1014 0 7 7 0 00-14 0z" stroke="currentColor"></path></svg>
-          <input type="text">
+      <div id="radio-form" class="options_form">
+        <div class="block">
+          <div class="input_div">
+            <svg class = "icon" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M.5 7.5a7 7 0 1014 0 7 7 0 00-14 0z" stroke="currentColor"></path></svg>
+            <input type="text">
+          </div>
         </div>
       </div>
 
@@ -63,9 +71,11 @@
   </template>
 
   <template id="radio-input">
-    <div class="radio_input_div">
-      <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M.5 7.5a7 7 0 1014 0 7 7 0 00-14 0z" stroke="currentColor"></path></svg>
-      <input type="text">
+    <div class="block">
+      <div class="input_div">
+        <svg class = "icon" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M.5 7.5a7 7 0 1014 0 7 7 0 00-14 0z" stroke="currentColor"></path></svg>
+        <input type="text">
+      </div>
     </div>
   </template>
 
@@ -78,12 +88,14 @@
         <label for="is_mandatory">Обязательный вопрос</label>
       </div>
 
-      <label>Вопрос: <input type="text" class="title"></label>
+      <label class="question_title">Вопрос: <input type="text" class="title"></label>
 
-      <div id="checkbox-form">
-        <div class="checkbox_input_div">
-          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M13.5.5h-12a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-12a1 1 0 00-1-1z" stroke="currentColor"></path></svg>
-          <input type="text">
+      <div id="checkbox-form" class="options_form">
+        <div class="block">
+          <div class="input_div">
+            <svg class = "icon" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M13.5.5h-12a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-12a1 1 0 00-1-1z" stroke="currentColor"></path></svg>
+            <input type="text">
+          </div>
         </div>
       </div>
 
@@ -93,9 +105,11 @@
   </template>
 
   <template id="checkbox-input">
-    <div class="checkbox_input_div">
-      <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M.5 7.5a7 7 0 1014 0 7 7 0 00-14 0z" stroke="currentColor"></path></svg>
-      <input type="text">
+    <div class="block">
+      <div class="input_div">
+        <svg class = "icon" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M13.5.5h-12a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-12a1 1 0 00-1-1z" stroke="currentColor"></path></svg>
+        <input type="text">
+      </div>
     </div>
   </template>
 

@@ -7,11 +7,33 @@ main {
   margin: 50px auto;
 }
 
-input {
+div {
   display: block;
 }
 
 .question {
   background: white;
   margin: 10px 0;
+  padding: 10px;
+}
+
+#form-description, .block {
+  display: block;
+}
+
+.input_div, button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.options_form {
+  display: block;
+}
+
+svg, button {
+  margin: 3px;
+}
+
+.is_mandatory_checkbox, .options_form {
+  margin: 5px 0;
 }
