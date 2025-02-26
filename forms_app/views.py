@@ -250,4 +250,7 @@ def editing(request):
                     opt[i] = q["options"][i]
                 question = QuestionModel(form=form, text=q["title"], question_type="checkbox", is_mandatory=q["is_mandatory"], options=opt)
             question.save()
+        
+        return render(request, 'create_successfully.html', {"code": form.code})
+
     return render(request, "editing.html")
