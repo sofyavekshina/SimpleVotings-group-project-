@@ -233,11 +233,10 @@ def editing(request):
     if request.method == 'POST':
         req = json.loads(request.body.decode())
         print(req)
-        print(req[0], req[1])
-        form = FormModel(author=request.user, name=req[0], description=req[1])
+        form = FormModel(author=request.user, name=req[0]["title"], description=req[0]["description"])
         form.save()
-        for q in req[2:]:
+        for q in req[1:]:
             if q["type"] == "text":
-                question = QuestionModel(form=form, text=q["title"], question_type="text", is_mandatory=False, options={})
+                question = QuestionModel(form=form, text=q["title"], question_type="text", is_mandatory=q["is_mandatory"], options={})
             question.save()
     return render(request, "editing.html")

@@ -23,10 +23,10 @@ addButton.addEventListener("click", addTextQuestion)
 function sendForm() {
   let questions = form.children
   
-  let questionList = [document.getElementById("form-title").value, document.getElementById("form-description").value]
+  let questionList = [{"title": document.querySelector("#form-title").value, "description": document.querySelector("#form-description").value}]
   for (let q of questions) {
     if (q.type == "text") {
-      questionList.push({"type": "text", "title": q.querySelector(".title").value})
+      questionList.push({"type": "text", "title": q.querySelector(".title").value, "is_mandatory": q.querySelector("#is_mandatory").checked})
     }
   }
 
