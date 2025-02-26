@@ -238,5 +238,10 @@ def editing(request):
         for q in req[1:]:
             if q["type"] == "text":
                 question = QuestionModel(form=form, text=q["title"], question_type="text", is_mandatory=q["is_mandatory"], options={})
+            if q["type"] == "radio":
+                opt = {}
+                for i in range(len(q["options"])):
+                    opt[i] = q["options"][i]
+                question = QuestionModel(form=form, text=q["title"], question_type="radio", is_mandatory=q["is_mandatory"], options=opt)
             question.save()
     return render(request, "editing.html")
