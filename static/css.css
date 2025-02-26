@@ -1,0 +1,17 @@
+body {
+  background: #eeeeee;
+}
+
+main {
+  max-width: 700px;
+  margin: 50px auto;
+}
+
+input {
+  display: block;
+}
+
+.question {
+  background: white;
+  margin: 10px 0;
+}

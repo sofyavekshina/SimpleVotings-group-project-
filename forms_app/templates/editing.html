@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактирование формы</title>
+  <link rel="stylesheet" href="/static/css.css">
+</head>
+<body>
+  <header></header>
+  <main>
+    <div><input type="text" id="form-title"><textarea id="form-description"></textarea></div>
+    <div id="form">
+      <!--<div><label><input type="text"></label></div>
+      <div><label><input type="text"></label></div>-->
+    </div>
+    <button id="add-button"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor"></path></svg></button>
+    <button id="send-button">Создать</button>
+  </main>
+  <template id="text-question">
+    <div class="question">
+      <button id="del-button"><svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" width="15" height="15"><path d="M4.5 4.5l6 6m-6 0l6-6m-3 10a7 7 0 110-14 7 7 0 010 14z" stroke="currentColor"></path></svg></button>
+      <label><input type="text" class="title"></label>
+      <input type="text" disabled>
+    </div>
+  </template>
+  <script src="/static/editing.js"></script>
+</body>
+</html>

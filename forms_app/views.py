@@ -19,6 +19,7 @@ from datetime import datetime
 from django.contrib.auth.forms import UserChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.db.models import Q
+from django.views.decorators.csrf import csrf_exempt
 
 @login_required
 def profile_view(request):
@@ -158,6 +159,7 @@ def base(request):
 
 def success(request):
     return render(request, 'success.html')
+
 def login_page(request):
     """Страница входа в систему"""
     if request.method == "POST":
@@ -225,3 +227,17 @@ def pass_reset_confirm(request, uidb64, token):
     else:
         messages.error(request, "Ссылка для сброса пароля недействительна.")
         return redirect('forgot_pass')
+
+@csrf_exempt
+def editing(request):
+    if request.method == 'POST':
+        req = json.loads(request.body.decode())
+        print(req)
+        print(req[0], req[1])
+        form = FormModel(author=request.user, name=req[0], description=req[1])
+        form.save()
+        for q in req[2:]:
+            if q["type"] == "text":
+                question = QuestionModel(form=form, text=q["title"], question_type="text", is_mandatory=False, options={})
+            question.save()
+    return render(request, "editing.html")

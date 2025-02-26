@@ -18,7 +18,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from forms_app.views import profile_view, to_vote, base, success
-from forms_app.views import login_page, register_page, forgot_pass, pass_reset_confirm
+from forms_app.views import login_page, register_page, forgot_pass, pass_reset_confirm, editing
 from django.contrib.auth import views as auth_views
 
 urlpatterns = [
@@ -33,6 +33,6 @@ urlpatterns = [
     path('forgot_pass/', forgot_pass, name="forgot_pass"),
     path("reset/<uidb64>/<token>/", pass_reset_confirm, name="pass_reset_confirm"),
     path('profile/', profile_view, name="profile"),
-    
+    path("editing/", editing)    
 ]
 
