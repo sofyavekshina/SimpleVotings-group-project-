@@ -29,8 +29,8 @@ def results_graphics_section(request: HttpRequest, code: str) -> HttpResponse:
         context_for_question["div_id"] = "diagram_{}".format(index)
         context_for_question["question_text"] = question.text
         context_for_question["data"] = []
-        options: dict = json.loads(question.options)
-        if question.question_type == "radio" or question.question_type == "text":
+        options: dict = question.options
+        if question.question_type == "radio":
             context_for_question["diagram_type"] = "circle"
             context_for_question["diagram_height"] = max(len(list(options.keys())) * 34, min_height_for_diagram)
             context_for_question["diagram_width"] = min_width_for_diagram
